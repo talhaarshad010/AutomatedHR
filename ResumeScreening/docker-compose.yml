@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  recruito_api:
+    build: .
+    container_name: recruito_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_KEY=${SUPABASE_KEY:-}
+    restart: unless-stopped

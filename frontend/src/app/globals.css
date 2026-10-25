@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* shadcn/ui tokens mapped onto the Cognitive Architect palette (UI/DESIGN.md) */
+@layer base {
+  :root {
+    --background: 210 33.3% 97.6%;
+    --foreground: 204 9.1% 10.8%;
+    --card: 0 0.0% 100.0%;
+    --card-foreground: 204 9.1% 10.8%;
+    --popover: 0 0.0% 100.0%;
+    --popover-foreground: 204 9.1% 10.8%;
+    --muted: 210 18.2% 95.7%;
+    --muted-foreground: 218 5.6% 28.2%;
+    --accent: 210 8.7% 91.0%;
+    --accent-foreground: 204 9.1% 10.8%;
+    --destructive: 0 75.5% 41.6%;
+    --destructive-foreground: 0 0% 100%;
+    /* "Ghost border": outline-variant, used sparingly at low opacity */
+    --border: 227 8.3% 78.6%;
+    --input: 204 8.8% 88.8%;
+    --ring: 199 100.0% 28.6%;
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border/30;
+  }
+
+  body {
+    @apply bg-surface text-on-surface font-body antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-headline;
+  }
+}
+
+@layer components {
+  .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    white-space: nowrap;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+    user-select: none;
+  }
+  .material-symbols-outlined.filled {
+    font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+
+  /* Metadata label: "LAST ACTIVE: 2H AGO" */
+  .meta-label {
+    @apply font-label text-[11px] font-bold uppercase tracking-[0.08em] text-on-surface-variant;
+  }
+
+  /* AI surfaces (match scores, predictions): glass over secondary-container */
+  .ai-glass {
+    @apply bg-secondary-container/40 backdrop-blur-md;
+  }
+
+  .card-hover {
+    @apply transition-all duration-200 ease-out;
+  }
+  .card-hover:hover {
+    @apply shadow-float -translate-y-0.5;
+  }
+
+  .glass {
+    @apply bg-white/80 backdrop-blur-xl;
+  }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
+  }
+
+  .skeleton {
+    @apply bg-gradient-to-r from-surface-container-high via-surface-container-low to-surface-container-high bg-[length:200%_100%] animate-shimmer rounded;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c4c6cd;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #74777d;
+}

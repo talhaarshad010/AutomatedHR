@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HR Dashboard - RECRUITO Intelligence HRMS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary-container": "#1a2b3c",
+                        "on-primary-fixed": "#0b1d2d",
+                        "secondary-container": "#58bcfd",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "surface-container-low": "#f2f4f6",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-secondary-fixed-variant": "#004b6f",
+                        "on-tertiary-container": "#29a195",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "surface-container-highest": "#e0e3e5",
+                        "surface-tint": "#4f6073",
+                        "surface-bright": "#f7f9fb",
+                        "primary-fixed": "#d2e4fb",
+                        "surface": "#f7f9fb",
+                        "inverse-surface": "#2d3133",
+                        "on-primary-container": "#8192a7",
+                        "on-primary-fixed-variant": "#38485a",
+                        "tertiary": "#001916",
+                        "on-background": "#191c1e",
+                        "on-surface-variant": "#44474c",
+                        "surface-variant": "#e0e3e5",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "inverse-primary": "#b7c8de",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#cae6ff",
+                        "surface-dim": "#d8dadc",
+                        "on-surface": "#191c1e",
+                        "primary": "#041627",
+                        "on-primary": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "outline": "#74777d",
+                        "primary-fixed-dim": "#b7c8de",
+                        "secondary-fixed-dim": "#8ccdff",
+                        "on-secondary-container": "#004a6d",
+                        "outline-variant": "#c4c6cd",
+                        "on-tertiary-fixed": "#00201d",
+                        "surface-container-high": "#e6e8ea",
+                        "inverse-on-surface": "#eff1f3",
+                        "on-secondary-fixed": "#001e2f",
+                        "secondary": "#006492",
+                        "tertiary-container": "#00302b",
+                        "surface-container": "#eceef0",
+                        "background": "#f7f9fb"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 z-50 bg-slate-100 dark:bg-slate-900 flex flex-col p-4 border-r-0 font-manrope text-sm font-medium tracking-wide text-slate-900 dark:text-slate-100">
+<div class="text-xl font-bold tracking-tighter text-slate-900 dark:text-white mb-8 flex items-center gap-2">
+<div class="w-8 h-8 bg-primary rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-sm" data-weight="fill" style="font-variation-settings: 'FILL' 1;">dataset</span>
+</div>
+<span>RECRUITO</span>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-400 shadow-sm rounded-lg hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="group">group</span>
+                Candidates
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="work">work</span>
+                Jobs
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="analytics">analytics</span>
+                Analytics
+            </a>
+</nav>
+<div class="mt-auto space-y-1">
+<button class="w-full mb-6 py-3 px-4 bg-primary text-white rounded-lg font-bold flex items-center justify-center gap-2 hover:bg-primary-container transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-sm">add</span>
+                New Requisition
+            </button>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+                Support
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+                Logout
+            </a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 ml-64 min-h-screen bg-surface">
+<!-- TopAppBar -->
+<header class="w-full h-16 sticky top-0 z-40 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-md no-border flex items-center justify-between px-8 shadow-sm shadow-slate-200/50 dark:shadow-none font-manrope text-sm font-medium tracking-tight">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg">search</span>
+<input class="w-full bg-surface-container-highest border-none rounded-full py-2 pl-10 pr-4 focus:ring-2 focus:ring-secondary/40 text-sm" placeholder="Search candidates, jobs, or analytics..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex gap-4 text-slate-500">
+<button class="p-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors rounded-full relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-colors rounded-full">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</div>
+<div class="flex items-center gap-3 pl-6 border-l border-outline-variant/30">
+<div class="text-right">
+<p class="font-bold text-slate-900">Alex Rivers</p>
+<p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-semibold">Lead Recruiter</p>
+</div>
+<img alt="Recruiter Profile Avatar" class="w-10 h-10 rounded-full bg-secondary-container object-cover" data-alt="professional portrait of a confident male recruiter with short hair wearing a navy blazer in a bright office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlNJoCQ4bBdhsC2bppER1nbEyv7pBeyzQkk8sdk6RjZL9f7SZ7jCH0SeU-57gkDwFvDCVRdNIzxFJBwju8bLvC5EqCYysThWaUXuSwFdMFqF5QsadOrNjk_W0XLkHc5Xk03gCPSGbhCoTgiye9_eVhV-khycebFDsiOmb95y_Xq9uZ23nHmE9bJR-pbu4eGuWWw9XdhBhbJO9Oa9hldXYxUrWtmOHYQRNw8xuCtwxcWWwHRR56Y9z0ix-Pjh-ozvlhR9Qx83XtRec"/>
+</div>
+</div>
+</header>
+<!-- Dashboard Canvas -->
+<div class="p-10 space-y-10">
+<!-- Hero Summary Section -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Stat Card 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border-l-4 border-primary">
+<p class="text-on-surface-variant font-label text-xs font-bold tracking-widest uppercase mb-1">Total Candidates</p>
+<div class="flex items-end justify-between">
+<h3 class="text-4xl font-extrabold text-primary">1,284</h3>
+<span class="text-secondary font-bold text-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">trending_up</span> +12%
+                        </span>
+</div>
+</div>
+<!-- Stat Card 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border-l-4 border-secondary">
+<p class="text-on-surface-variant font-label text-xs font-bold tracking-widest uppercase mb-1">Screening Status</p>
+<div class="flex items-end justify-between">
+<h3 class="text-4xl font-extrabold text-primary">42</h3>
+<p class="text-on-surface-variant text-sm font-medium">In Final Rounds</p>
+</div>
+</div>
+<!-- Stat Card 3 -->
+<div class="bg-primary text-white p-6 rounded-xl shadow-md overflow-hidden relative">
+<div class="relative z-10">
+<p class="text-on-primary-container font-label text-xs font-bold tracking-widest uppercase mb-1">Job Openings</p>
+<div class="flex items-end justify-between">
+<h3 class="text-4xl font-extrabold">18</h3>
+<button class="text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-full transition-colors border border-white/20">View All</button>
+</div>
+</div>
+<!-- Decorative Background element -->
+<div class="absolute -right-4 -bottom-4 w-32 h-32 bg-secondary/20 rounded-full blur-2xl"></div>
+</div>
+</section>
+<!-- Ranked Candidates Engine -->
+<section class="space-y-6">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-2xl font-extrabold text-primary tracking-tight">Ranked Candidates</h2>
+<p class="text-on-surface-variant text-sm mt-1 flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+                            AI matching scores based on cosine similarity and skill mapping.
+                        </p>
+</div>
+<div class="flex gap-2">
+<button class="px-4 py-2 text-sm font-semibold text-primary hover:bg-surface-container-high rounded-md transition-colors">Export CSV</button>
+<button class="px-4 py-2 text-sm font-semibold bg-primary text-white rounded-md shadow-sm active:scale-95 duration-150">Refresh Engine</button>
+</div>
+</div>
+<!-- Bento-style Table Container -->
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden border border-outline-variant/10">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-6 py-4 text-[11px] font-bold tracking-widest text-on-surface-variant uppercase">Candidate Name</th>
+<th class="px-6 py-4 text-[11px] font-bold tracking-widest text-on-surface-variant uppercase text-center">Match Score</th>
+<th class="px-6 py-4 text-[11px] font-bold tracking-widest text-on-surface-variant uppercase">Job Position</th>
+<th class="px-6 py-4 text-[11px] font-bold tracking-widest text-on-surface-variant uppercase">Current Stage</th>
+<th class="px-6 py-4 text-[11px] font-bold tracking-widest text-on-surface-variant uppercase text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Candidate Row 1 -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<img alt="Candidate" class="w-10 h-10 rounded-full bg-slate-200" data-alt="headshot of a young professional woman with glasses and a friendly smile, neutral studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC821Fj1JLwq2v8v8-uHvsjLmpccKVR26ITlq67Im74p06BI8jLXTIa1sCPs74Baf0eo1Q8jk2gWBli79QeZHVClk1XDIGhNwRPIyhqzwal9GhuJXe6RAaPyobZLTRP7xljNOiHfIIKMFbUqUAbXecgYnQvu32Wr8A8hnkRxNTVSOI33t_-965bAickdJ0gejIzOXV9brHonIPCLH27Pen1J6qrISK3ePmXC94ApfSFhYfkPJWnha-RooVX-iKRqmD5Qvg4JOogDhA"/>
+<div>
+<p class="font-bold text-primary">Elena Chambers</p>
+<p class="text-xs text-on-surface-variant">San Francisco, CA</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-center">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-black text-xs ring-4 ring-tertiary-fixed/20">
+                                        98%
+                                    </div>
+</td>
+<td class="px-6 py-5">
+<p class="text-sm font-semibold text-primary">Senior Cloud Architect</p>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-tighter">REQ-1024</p>
+</td>
+<td class="px-6 py-5">
+<span class="inline-block px-3 py-1 bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-bold rounded-md">Technical Interview</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="bg-secondary hover:bg-secondary-container text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm active:scale-95">Schedule Interview</button>
+</td>
+</tr>
+<!-- Candidate Row 2 -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<img alt="Candidate" class="w-10 h-10 rounded-full bg-slate-200" data-alt="professional portrait of a man with short beard wearing a light blue dress shirt, modern minimalist office background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTzkMduTaOoBMqur2U_doBJGk3bGJPXKDBZt3JF4fCFWw9nHw77zueCffe9gDWQrnxyCaHcZ73HQxF9SoyWMZqpw-hMMNc53CAUmKEpi9j-waAsk3BiCl7LIDiKoere2IhQgqS4J3OBnV8B4O8jZN2e7ZnVqRWYuNjT5wpKfwxoiKKIMXe-FmXYO2WJJ1pakIEbSsO4RH44TYVR6H96yPLLLA1mXhx8V9tIc1Q1MkPZbuFf51_uRcPATDIuZf77jCdHr1ZC8IOC1Y"/>
+<div>
+<p class="font-bold text-primary">Marcus Liao</p>
+<p class="text-xs text-on-surface-variant">Austin, TX</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-center">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-black text-xs ring-4 ring-tertiary-fixed/20">
+                                        94%
+                                    </div>
+</td>
+<td class="px-6 py-5">
+<p class="text-sm font-semibold text-primary">Product Lead</p>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-tighter">REQ-0982</p>
+</td>
+<td class="px-6 py-5">
+<span class="inline-block px-3 py-1 bg-primary-fixed text-on-primary-fixed-variant text-[11px] font-bold rounded-md uppercase">Review</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="bg-secondary hover:bg-secondary-container text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm active:scale-95">Schedule Interview</button>
+</td>
+</tr>
+<!-- Candidate Row 3 -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary font-bold">SH</div>
+<div>
+<p class="font-bold text-primary">Sarah Holden</p>
+<p class="text-xs text-on-surface-variant">Remote / London</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-center">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed font-black text-xs ring-4 ring-tertiary-fixed-dim/20">
+                                        89%
+                                    </div>
+</td>
+<td class="px-6 py-5">
+<p class="text-sm font-semibold text-primary">Senior Cloud Architect</p>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-tighter">REQ-1024</p>
+</td>
+<td class="px-6 py-5">
+<span class="inline-block px-3 py-1 bg-surface-container-highest text-on-surface-variant text-[11px] font-bold rounded-md uppercase">Shortlisted</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="bg-secondary hover:bg-secondary-container text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm active:scale-95">Schedule Interview</button>
+</td>
+</tr>
+<!-- Candidate Row 4 -->
+<tr class="group hover:bg-surface-container-low/50 transition-colors">
+<td class="px-6 py-5">
+<div class="flex items-center gap-3">
+<img alt="Candidate" class="w-10 h-10 rounded-full bg-slate-200" data-alt="close-up of a smiling young professional man with curly hair, bright natural lighting, modern apartment interior background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrp8R2QRbyuKrAOHoVJinQU5P4-eUMJsyIOuQgtSDFja_Uv_kbzoE6NqE2QVUhepOpVUknO_JMW7ep1y7STYG5NNOok4ibuigECWwyMh7DvUj9SFKaDA0wfyZN5DZxU7-9KAV974UlJcbJ0KSQ78HWbrbMBk7aI8MlFA7p6bqSzEtTPDpgzGd-2ctEI7doP9Gq88XvEs4j0jWHXPh5W75_MdPgGo0hKx_M0ZbzkdSsCwDfrIhGG2mV-9RdlvJzaD76Lgw0kVdsOMs"/>
+<div>
+<p class="font-bold text-primary">Julian Thorne</p>
+<p class="text-xs text-on-surface-variant">Seattle, WA</p>
+</div>
+</div>
+</td>
+<td class="px-6 py-5 text-center">
+<div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed font-black text-xs ring-4 ring-tertiary-fixed-dim/20">
+                                        87%
+                                    </div>
+</td>
+<td class="px-6 py-5">
+<p class="text-sm font-semibold text-primary">Full Stack Dev</p>
+<p class="text-[10px] text-on-surface-variant font-bold uppercase tracking-tighter">REQ-1101</p>
+</td>
+<td class="px-6 py-5">
+<span class="inline-block px-3 py-1 bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-bold rounded-md">Culture Fit</span>
+</td>
+<td class="px-6 py-5 text-right">
+<button class="bg-secondary hover:bg-secondary-container text-white px-4 py-2 rounded-full text-xs font-bold transition-all shadow-sm active:scale-95">Schedule Interview</button>
+</td>
+</tr>
+</tbody>
+</table>
+<div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant/10 flex items-center justify-between">
+<p class="text-xs text-on-surface-variant font-medium">Showing 4 of 28 ranked candidates</p>
+<div class="flex gap-1">
+<button class="p-1 rounded hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-sm">chevron_left</span></button>
+<button class="p-1 rounded bg-white shadow-sm px-2 text-xs font-bold text-primary">1</button>
+<button class="p-1 rounded hover:bg-surface-container-high px-2 text-xs font-bold text-on-surface-variant">2</button>
+<button class="p-1 rounded hover:bg-surface-container-high px-2 text-xs font-bold text-on-surface-variant">3</button>
+<button class="p-1 rounded hover:bg-surface-container-high transition-colors"><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

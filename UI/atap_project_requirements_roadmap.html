@@ -1,0 +1,26 @@
+Project Title: AI-Powered Talent Acquisition & Interview Pipeline (RECRUITO)
+Phase 1: Database & Identity Architecture
+User Models: Create a unified User model with Role (Candidate, HR_Admin).
+Candidate Profile: Store Name, CNIC, Contact, and a file_path for the Resume.
+Job Postings Table: Include title, description (long text), requirements (array/list), and custom_questions (JSON format).
+Application Tracking: A table linking User_ID to Job_ID with a Status enum (Applied, Screening, Technical, CEO, Finalist, Rejected).
+
+Phase 2: The HR Intelligence Engine (The "Scorer")
+Resume Extraction: Use PyPDF2 or python-docx to convert the uploaded file into raw text.
+Vectorization: Convert both the Job Description and the Resume Text into numerical vectors (using TF-IDF or Word2Vec).
+Similarity Matching: Calculate the Cosine Similarity between the two vectors.
+Ranking: Store this score in the Applications table and display a sorted list to the HR Admin.
+
+Phase 3: Multi-Round Interview Workflow
+HR Round (Culture Fit): HR schedules via a dashboard; system sends an automated SMTP email to the candidate.
+Technical Round (Skill Depth): Only accessible if HR Round score > threshold.
+CEO Round (Vision/Final): Final verification stage.
+
+Phase 4: Interview Transcript Analyzer
+Input: A text-area for HR to paste the interview transcript.
+Analysis Logic: Keyword Extraction, Sentiment Analysis, Correctness Score.
+Aggregation: Generate a Combined_Score by weighting the Resume Match (40%) and Interview Rounds (60%).
+
+Phase 5: Portal UI/UX
+Candidate Portal: A clean "My Applications" timeline and "Jobs for You" feed.
+HR Dashboard: A "Ranked Candidates" view with a "Schedule Interview" button.

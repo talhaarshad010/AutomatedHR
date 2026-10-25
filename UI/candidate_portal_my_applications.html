@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Candidate Portal - RECRUITO</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary-container": "#1a2b3c",
+              "on-primary-fixed": "#0b1d2d",
+              "secondary-container": "#58bcfd",
+              "on-tertiary-fixed-variant": "#005049",
+              "on-tertiary": "#ffffff",
+              "on-error": "#ffffff",
+              "surface-container-low": "#f2f4f6",
+              "tertiary-fixed": "#89f5e7",
+              "on-secondary-fixed-variant": "#004b6f",
+              "on-tertiary-container": "#29a195",
+              "error": "#ba1a1a",
+              "on-secondary": "#ffffff",
+              "surface-container-highest": "#e0e3e5",
+              "surface-tint": "#4f6073",
+              "surface-bright": "#f7f9fb",
+              "primary-fixed": "#d2e4fb",
+              "surface": "#f7f9fb",
+              "inverse-surface": "#2d3133",
+              "on-primary-container": "#8192a7",
+              "on-primary-fixed-variant": "#38485a",
+              "tertiary": "#001916",
+              "on-background": "#191c1e",
+              "on-surface-variant": "#44474c",
+              "surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6",
+              "tertiary-fixed-dim": "#6bd8cb",
+              "inverse-primary": "#b7c8de",
+              "surface-container-lowest": "#ffffff",
+              "secondary-fixed": "#cae6ff",
+              "surface-dim": "#d8dadc",
+              "on-surface": "#191c1e",
+              "primary": "#041627",
+              "on-primary": "#ffffff",
+              "on-error-container": "#93000a",
+              "outline": "#74777d",
+              "primary-fixed-dim": "#b7c8de",
+              "secondary-fixed-dim": "#8ccdff",
+              "on-secondary-container": "#004a6d",
+              "outline-variant": "#c4c6cd",
+              "on-tertiary-fixed": "#00201d",
+              "surface-container-high": "#e6e8ea",
+              "inverse-on-surface": "#eff1f3",
+              "on-secondary-fixed": "#001e2f",
+              "secondary": "#006492",
+              "tertiary-container": "#00302b",
+              "surface-container": "#eceef0",
+              "background": "#f7f9fb"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- Sidebar Navigation -->
+<nav class="h-screen w-64 fixed left-0 top-0 z-50 bg-slate-100 dark:bg-slate-900 flex flex-col p-4 border-r-0 font-manrope text-sm font-medium tracking-wide">
+<div class="text-xl font-bold tracking-tighter text-slate-900 dark:text-white mb-8">RECRUITO</div>
+<div class="flex-grow space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-800 text-cyan-700 dark:text-cyan-400 shadow-sm rounded-lg hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">work</span>
+                Jobs
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+                Network
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">analytics</span>
+                Insights
+            </a>
+</div>
+<div class="mt-auto space-y-1 pt-4 border-t border-slate-200 dark:border-slate-800">
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+                Support
+            </a>
+<a class="flex items-center gap-3 px-4 py-3 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+                Logout
+            </a>
+</div>
+</nav>
+<!-- Top App Bar -->
+<header class="w-full h-16 sticky top-0 z-40 bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-md flex items-center justify-between px-8 pl-72 no-border shadow-sm shadow-slate-200/50 dark:shadow-none">
+<div class="flex items-center gap-4 flex-grow max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-slate-100 dark:bg-slate-900 border-none rounded-full text-sm focus:ring-2 focus:ring-secondary/40 transition-all" placeholder="Search roles, skills, or companies..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 rounded-full transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-fixed overflow-hidden flex items-center justify-center">
+<img class="h-full w-full object-cover" data-alt="close-up portrait of a young professional man with a friendly smile, clean studio lighting, corporate headshot style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlcEWybhm_QKGjHzNRmOIlIH0ODRG7fTqrP4Bld35wwSt13GaIEkC4Q9ILWJSL47590AZr3bAASs6S7O1rSjog93s92FcgKJDtd4J5i8Ukp81PJ4FhpgD2Eh8NbR8yEDhSwxwE4grwdYxMWOB3rJeQ3KYVU88PFAU1sSuSaV0srYYvg9CHe0EidTRR6C4m-YrjWgDN4QXDiiy2rAmowo-xjVieyTZvdvFy9V2IE0qDlC4AmwkKttGfK3ucgKvs3nMhwV-R9qNvO-I"/>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="pl-64 pt-6 pb-12 bg-surface min-h-screen">
+<div class="px-8 max-w-7xl mx-auto">
+<!-- Header Section -->
+<div class="mb-10">
+<h1 class="text-4xl font-extrabold tracking-tight text-primary mb-2">Candidate Portal</h1>
+<p class="text-on-surface-variant font-body">Manage your applications and discover new opportunities tailored to your expertise.</p>
+</div>
+<!-- My Applications Section -->
+<section class="mb-12">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-2xl font-bold text-primary tracking-tight">My Applications</h2>
+<span class="bg-primary-fixed text-on-primary-fixed-variant px-3 py-1 rounded-md text-xs font-bold tracking-wide uppercase">3 Active</span>
+</div>
+<div class="grid grid-cols-1 gap-6">
+<!-- Application Card 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-transparent hover:border-outline-variant/10 transition-all group">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">terminal</span>
+</div>
+<div>
+<h3 class="font-bold text-lg text-primary leading-tight">Senior Frontend Engineer</h3>
+<p class="text-sm text-on-surface-variant">TechFlow Systems • Remote • Applied 12 days ago</p>
+</div>
+</div>
+<!-- Application Timeline -->
+<div class="flex-grow max-w-2xl px-4">
+<div class="relative flex items-center justify-between">
+<div class="absolute h-0.5 bg-surface-container-highest w-full top-1/2 -translate-y-1/2 -z-10"></div>
+<div class="absolute h-0.5 bg-secondary-container w-2/3 top-1/2 -translate-y-1/2 -z-10"></div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-secondary ring-4 ring-secondary/20"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-secondary">Applied</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-secondary ring-4 ring-secondary/20"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-secondary">Screening</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-5 h-5 rounded-full bg-secondary ring-4 ring-secondary/20 flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-white"></div>
+</div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-primary">Technical</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Final Round</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Offer</span>
+</div>
+</div>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-primary-container transition-all active:scale-95">
+                                View Details
+                            </button>
+</div>
+</div>
+<!-- Application Card 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm border border-transparent hover:border-outline-variant/10 transition-all group">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-surface-container rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-tertiary-container" style="font-variation-settings: 'FILL' 1;">palette</span>
+</div>
+<div>
+<h3 class="font-bold text-lg text-primary leading-tight">Product Designer (UX)</h3>
+<p class="text-sm text-on-surface-variant">Creative Hub • London, UK • Applied 4 days ago</p>
+</div>
+</div>
+<div class="flex-grow max-w-2xl px-4">
+<div class="relative flex items-center justify-between">
+<div class="absolute h-0.5 bg-surface-container-highest w-full top-1/2 -translate-y-1/2 -z-10"></div>
+<div class="absolute h-0.5 bg-secondary-container w-0 top-1/2 -translate-y-1/2 -z-10"></div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-5 h-5 rounded-full bg-secondary ring-4 ring-secondary/20 flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-white"></div>
+</div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-primary">Applied</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Screening</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Technical</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Final Round</span>
+</div>
+<div class="flex flex-col items-center gap-2">
+<div class="w-4 h-4 rounded-full bg-surface-container-highest"></div>
+<span class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Offer</span>
+</div>
+</div>
+</div>
+<button class="bg-primary text-on-primary px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-primary-container transition-all active:scale-95">
+                                View Details
+                            </button>
+</div>
+</div>
+</div>
+</section>
+<!-- Jobs For You Section -->
+<section>
+<div class="flex items-center justify-between mb-8">
+<div>
+<h2 class="text-2xl font-bold text-primary tracking-tight">Jobs for You</h2>
+<p class="text-sm text-on-surface-variant">Based on your skills: React, TypeScript, UI Design</p>
+</div>
+<button class="text-secondary font-semibold text-sm hover:underline">View All Recommendations</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Recommended Job 1 -->
+<div class="bg-surface-container-lowest rounded-2xl p-0 overflow-hidden shadow-sm hover:shadow-xl transition-all border border-transparent hover:border-secondary/20 flex flex-col">
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="minimalist modern corporate office workspace with large windows and clean ergonomic furniture in soft daylight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPEqLQ9drijVd0IDY3sodrCOdDrC9oFNEX_bofuqxZtZ_a75FvqIbHEmEPIiwit8OakByMWoAqLoDrw8ByTFTiFtQjZlyTsIojBe3_NOXrEiF9FoHqDkhHKXXgDTZQs0pF-zyHFvs7P4n4fnU8YjONu-57fFrAI7shjHwdO8BQiIe4OQJOPpJp4wh0crJs6L15O7gquCxfGBkADIXPgKd7P4nPQ9JY6zV2mSiXCSV8tnqEbyjKdIBEQpH7bvAEvpcU4N2QvChrwyA"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
+<div class="absolute bottom-4 left-4 flex items-center gap-2">
+<div class="bg-white/20 backdrop-blur-md rounded-md p-1.5 border border-white/20">
+<span class="material-symbols-outlined text-white text-lg">bolt</span>
+</div>
+<span class="text-white text-xs font-bold uppercase tracking-widest">98% Match</span>
+</div>
+</div>
+<div class="p-6 flex-grow flex flex-col">
+<div class="mb-4">
+<h3 class="font-bold text-lg text-primary mb-1">Lead Design Architect</h3>
+<p class="text-sm text-on-surface-variant font-medium">Global Nexus • Zurich, Switzerland</p>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-tight">System Design</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-tight">Strategy</span>
+</div>
+<div class="mt-auto flex items-center justify-between">
+<div class="text-primary font-bold text-sm">$140k - $180k</div>
+<button class="bg-secondary text-on-secondary px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wide hover:bg-secondary-container hover:text-on-secondary-container transition-all">Quick Apply</button>
+</div>
+</div>
+</div>
+<!-- Recommended Job 2 -->
+<div class="bg-surface-container-lowest rounded-2xl p-0 overflow-hidden shadow-sm hover:shadow-xl transition-all border border-transparent hover:border-secondary/20 flex flex-col">
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="blurred bright office interior with creative people collaborating in the background and modern tech aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeT0L3JSJiv7JT39x6VLqFhvQQYVKRSppBpvIW_wEUgU3FvDT9yhFV-frzj5lCPxXg5Sra0RIXKLZtd8mKlr8wfSeWWB_kgrx6REp6HzBBEAefGbJUpEF_8cFKceCl5YJNgt5dEx53RaS7M1C_JPK1f_Rt58Xjxj9_kaaRxy_gF2IlSZDOBK35xoEAI2T6kHXuM5grIuvvCq_SzbrhDw8N26KZlAfAm93TcmJU54mzsuKszjQ7DiGfx54LmtQwvqt2hwKYFAC6KOc"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
+<div class="absolute bottom-4 left-4 flex items-center gap-2">
+<div class="bg-white/20 backdrop-blur-md rounded-md p-1.5 border border-white/20">
+<span class="material-symbols-outlined text-white text-lg">auto_awesome</span>
+</div>
+<span class="text-white text-xs font-bold uppercase tracking-widest">92% Match</span>
+</div>
+</div>
+<div class="p-6 flex-grow flex flex-col">
+<div class="mb-4">
+<h3 class="font-bold text-lg text-primary mb-1">Full-Stack Developer</h3>
+<p class="text-sm text-on-surface-variant font-medium">Innova Labs • Remote</p>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-tight">Node.js</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-tight">PostgreSQL</span>
+</div>
+<div class="mt-auto flex items-center justify-between">
+<div class="text-primary font-bold text-sm">$110k - $155k</div>
+<button class="bg-secondary text-on-secondary px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wide hover:bg-secondary-container hover:text-on-secondary-container transition-all">Quick Apply</button>
+</div>
+</div>
+</div>
+<!-- Recommended Job 3 -->
+<div class="bg-surface-container-lowest rounded-2xl p-0 overflow-hidden shadow-sm hover:shadow-xl transition-all border border-transparent hover:border-secondary/20 flex flex-col">
+<div class="h-32 w-full relative">
+<img class="w-full h-full object-cover" data-alt="close-up of hands typing on laptop in a stylish coffee shop with warm bokeh lighting in background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJSzEFHcPdq2LTaInf0fYfNNVdC0HnR0S_qukh3462h9Zga69gZgA1RbpVaWO4Y_zugZlX-vQB6CLv3Bz_-sIhCbpZUExuPsqkGtpxRx7t8PGJGtEfYGI-BdSaCnm9P2G25Lt6_6pVAOXJQ2wGOxo5pIwuDoAFJYvjQ-ofeBzjkdJ8GOMzF6QxTFXQYX48JftvbLc8otAhzfEMJhLNu7XvqnZfkUl1NUvVEBUtZW2roEYVKAKKxT7_AtZBti5J0u_g84UvtpAAiRM"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent"></div>
+<div class="absolute bottom-4 left-4 flex items-center gap-2">
+<div class="bg-white/20 backdrop-blur-md rounded-md p-1.5 border border-white/20">
+<span class="material-symbols-outlined text-white text-lg">trending_up</span>
+</div>
+<span class="text-white text-xs font-bold uppercase tracking-widest">85% Match</span>
+</div>
+</div>
+<div class="p-6 flex-grow flex flex-col">
+<div class="mb-4">
+<h3 class="font-bold text-lg text-primary mb-1">Technical Product Manager</h3>
+<p class="text-sm text-on-surface-variant font-medium">Skyline Data • New York, NY</p>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-tight">Agile</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded text-[11px] font-bold uppercase tracking-tight">Analytics</span>
+</div>
+<div class="mt-auto flex items-center justify-between">
+<div class="text-primary font-bold text-sm">$165k - $210k</div>
+<button class="bg-secondary text-on-secondary px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wide hover:bg-secondary-container hover:text-on-secondary-container transition-all">Quick Apply</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Learning/Upskilling Bento (Extra Value) -->
+
+</div>
+</main>
+<!-- Floating Action Button - Only for Home/Main Dashboard -->
+<button class="fixed bottom-8 right-8 w-14 h-14 bg-primary text-on-primary rounded-full shadow-lg shadow-primary/20 flex items-center justify-center hover:scale-110 active:scale-90 transition-all z-50">
+<span class="material-symbols-outlined">add</span>
+</button>
+</body></html>

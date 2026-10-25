@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RECRUITO | Candidate Registration</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-container": "#004a6d",
+              "surface-bright": "#f7f9fb",
+              "on-primary-container": "#8192a7",
+              "on-surface-variant": "#44474c",
+              "surface-variant": "#e0e3e5",
+              "tertiary-fixed-dim": "#6bd8cb",
+              "surface-dim": "#d8dadc",
+              "outline-variant": "#c4c6cd",
+              "secondary-fixed-dim": "#8ccdff",
+              "tertiary-fixed": "#89f5e7",
+              "on-primary-fixed-variant": "#38485a",
+              "secondary": "#006492",
+              "on-secondary-fixed": "#001e2f",
+              "error-container": "#ffdad6",
+              "on-primary-fixed": "#0b1d2d",
+              "tertiary": "#001916",
+              "secondary-container": "#58bcfd",
+              "error": "#ba1a1a",
+              "surface": "#f7f9fb",
+              "surface-container-highest": "#e0e3e5",
+              "on-tertiary": "#ffffff",
+              "on-tertiary-container": "#29a195",
+              "on-surface": "#191c1e",
+              "inverse-primary": "#b7c8de",
+              "primary": "#041627",
+              "surface-container-low": "#f2f4f6",
+              "primary-fixed": "#d2e4fb",
+              "on-secondary": "#ffffff",
+              "secondary-fixed": "#cae6ff",
+              "outline": "#74777d",
+              "surface-container": "#eceef0",
+              "on-tertiary-fixed": "#00201d",
+              "on-error": "#ffffff",
+              "on-background": "#191c1e",
+              "inverse-on-surface": "#eff1f3",
+              "inverse-surface": "#2d3133",
+              "surface-container-lowest": "#ffffff",
+              "on-error-container": "#93000a",
+              "tertiary-container": "#00302b",
+              "primary-container": "#1a2b3c",
+              "on-primary": "#ffffff",
+              "on-tertiary-fixed-variant": "#005049",
+              "surface-container-high": "#e6e8ea",
+              "primary-fixed-dim": "#b7c8de",
+              "surface-tint": "#4f6073",
+              "on-secondary-fixed-variant": "#004b6f",
+              "background": "#f7f9fb"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+      .glass-ai {
+        background: rgba(88, 188, 253, 0.08);
+        backdrop-filter: blur(12px);
+      }
+      .ai-gradient {
+        background: linear-gradient(135deg, #041627 0%, #1a2b3c 100%);
+      }
+      .secondary-gradient {
+        background: linear-gradient(135deg, #006492 0%, #58bcfd 100%);
+      }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased min-h-screen">
+<!-- TopNavBar Suppression (Focused Onboarding Flow) -->
+<main class="max-w-[1440px] mx-auto min-h-screen flex flex-col md:flex-row">
+<!-- Left Column: Branding & Intro (Editorial Section) -->
+<section class="w-full md:w-1/3 p-8 md:p-16 flex flex-col justify-between bg-primary-container text-on-primary">
+<div class="space-y-12">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-secondary rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<span class="font-headline font-extrabold text-2xl tracking-tighter text-white">RECRUITO</span>
+</div>
+<div class="space-y-6">
+<h1 class="font-headline text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
+                        Architect Your <br/>
+<span class="text-secondary-container">Future Career.</span>
+</h1>
+<p class="text-on-primary-container text-lg max-w-sm leading-relaxed">
+                        Join the next generation of talent intelligence. Our AI-driven platform matches your unique cognitive profile with top-tier opportunities.
+                    </p>
+</div>
+</div>
+<div class="mt-12 md:mt-0 p-6 rounded-xl glass-ai border border-outline-variant/10">
+<div class="flex items-start gap-4">
+<span class="material-symbols-outlined text-tertiary-fixed">auto_awesome</span>
+<div>
+<p class="font-headline font-bold text-white text-sm mb-1">COGNITIVE ANALYSIS</p>
+<p class="text-xs text-on-primary-container leading-relaxed">Our AI parses technical capabilities and soft skill markers directly from your professional narrative.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Right Column: Interactive Registration Canvas -->
+<section class="flex-1 bg-surface p-6 md:p-16">
+<div class="max-w-3xl mx-auto space-y-12">
+<!-- Registration Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+<div class="space-y-8">
+<div>
+<p class="font-headline font-bold text-xs tracking-widest text-secondary mb-2 uppercase">Step 01</p>
+<h2 class="font-headline text-2xl font-bold text-primary">Core Identity</h2>
+</div>
+<div class="space-y-5">
+<div class="group">
+<label class="block text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-2">Full Name</label>
+<input class="w-full bg-surface-container-highest border-none rounded-lg p-4 focus:ring-2 focus:ring-secondary/40 text-on-surface transition-all" placeholder="e.g. Alexander Pierce" type="text"/>
+</div>
+<div class="group">
+<label class="block text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-2">CNIC / ID Number</label>
+<input class="w-full bg-surface-container-highest border-none rounded-lg p-4 focus:ring-2 focus:ring-secondary/40 text-on-surface transition-all" placeholder="00000-0000000-0" type="text"/>
+</div>
+<div class="group">
+<label class="block text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-2">Contact Number</label>
+<input class="w-full bg-surface-container-highest border-none rounded-lg p-4 focus:ring-2 focus:ring-secondary/40 text-on-surface transition-all" placeholder="+92 300 1234567" type="tel"/>
+</div>
+<div class="group relative">
+<label class="block text-[10px] font-bold tracking-widest text-on-surface-variant uppercase mb-2">Secret Key</label>
+<input class="w-full bg-surface-container-highest border-none rounded-lg p-4 focus:ring-2 focus:ring-secondary/40 text-on-surface transition-all" placeholder="••••••••" type="password"/>
+<span class="material-symbols-outlined absolute right-4 bottom-4 text-outline text-lg cursor-pointer">visibility</span>
+</div>
+</div>
+</div>
+<!-- Resume Upload Area -->
+<div class="space-y-8">
+<div>
+<p class="font-headline font-bold text-xs tracking-widest text-secondary mb-2 uppercase">Step 02</p>
+<h2 class="font-headline text-2xl font-bold text-primary">Intelligence Import</h2>
+</div>
+<div class="relative group cursor-pointer">
+<div class="w-full h-72 border-2 border-dashed border-outline-variant/30 rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-300 flex flex-col items-center justify-center text-center p-8 space-y-4">
+<div class="w-16 h-16 rounded-full bg-secondary/10 flex items-center justify-center text-secondary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-3xl">upload_file</span>
+</div>
+<div>
+<p class="font-headline font-bold text-on-surface">Drop Resume Here</p>
+<p class="text-sm text-on-surface-variant mt-1">PDF or DOCX (Max 10MB)</p>
+</div>
+<button class="mt-4 px-6 py-2 rounded-full border border-secondary text-secondary font-headline font-bold text-xs hover:bg-secondary hover:text-white transition-colors">
+                                    Browse Files
+                                </button>
+</div>
+</div>
+<!-- Parsing Indicator (Simulated State) -->
+<div class="p-5 rounded-xl bg-surface-container-low flex items-center gap-4 border border-outline-variant/10">
+<div class="relative flex items-center justify-center">
+<div class="w-10 h-10 border-4 border-secondary/20 border-t-secondary rounded-full animate-spin"></div>
+<span class="material-symbols-outlined absolute text-secondary text-sm" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+<div>
+<p class="text-sm font-bold text-on-surface">Analyzing Document Structure...</p>
+<p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">AI Extraction in progress</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Skill Tags Preview Area -->
+<div class="pt-8 space-y-6">
+<div class="flex items-center justify-between">
+<h3 class="font-headline font-bold text-primary">Detected Expertise</h3>
+<span class="text-[10px] font-bold bg-tertiary-fixed text-on-tertiary-fixed px-2 py-1 rounded">88% CONFIDENCE</span>
+</div>
+<div class="flex flex-wrap gap-2">
+<!-- Skill Chip -->
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/20 px-3 py-1.5 rounded-lg shadow-sm">
+<span class="text-xs font-medium text-on-surface">Cloud Architecture</span>
+<span class="material-symbols-outlined text-xs text-secondary">verified</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/20 px-3 py-1.5 rounded-lg shadow-sm">
+<span class="text-xs font-medium text-on-surface">React Engineering</span>
+<span class="material-symbols-outlined text-xs text-secondary">verified</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/20 px-3 py-1.5 rounded-lg shadow-sm">
+<span class="text-xs font-medium text-on-surface">Prompt Design</span>
+<span class="material-symbols-outlined text-xs text-secondary">verified</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/20 px-3 py-1.5 rounded-lg shadow-sm">
+<span class="text-xs font-medium text-on-surface">Data Science</span>
+<span class="material-symbols-outlined text-xs text-secondary">verified</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-lowest border border-outline-variant/20 px-3 py-1.5 rounded-lg shadow-sm opacity-60">
+<span class="text-xs font-medium text-on-surface">+12 more</span>
+</div>
+</div>
+</div>
+<!-- Footer Action -->
+<div class="pt-12 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-outline-variant/20">
+<p class="text-xs text-on-surface-variant leading-relaxed max-w-sm">
+                        By creating an account, you agree to our <span class="text-secondary underline cursor-pointer">Terms of Intelligence</span> and allow our neural models to curate your professional profile.
+                    </p>
+<button class="w-full md:w-auto px-10 py-4 secondary-gradient text-white rounded-full font-headline font-extrabold tracking-tight flex items-center justify-center gap-3 hover:shadow-lg hover:shadow-secondary/20 transition-all">
+                        Create Profile
+                        <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Background Decoration: Subtle Abstract Grid -->
+<div class="fixed inset-0 pointer-events-none -z-10 opacity-[0.03]">
+<img class="w-full h-full object-cover" data-alt="abstract geometric structure of connected points and lines representing neural network or digital architecture on a clean background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASpf7qjUx2J5sTEHIxjGI3IMKc9Zjveg98jQ_O08pr_fGuMzpzGOnWha1NDD0jr94WGUfoVPt9D7gbuPT_kW-zkI6u7-yjpaHfORRkffZELV3Hd4vGuNKzTX3d6n6fYq5uXSMa5rEHeXnYZG1yzEtvgic6ytowyTAgyJIn_dQfp4lRHga_s73OzlsLZBIrC-wJYe94uUmAorqmdfr6QtC_MtwbG3f-LfTI-oF1uPXIGvVzfaFMFy_rEA0nFpUWyF-RMUxIo9zG8uQ"/>
+</div>
+</body></html>

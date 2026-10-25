@@ -1,0 +1,28 @@
+services:
+  backend:
+    build: ./backend
+    container_name: recruito_backend
+    env_file: ./backend/.env
+    environment:
+      - FRONTEND_URL=http://localhost:3000
+    ports:
+      - "8000:8000"
+    volumes:
+      # Large ML assets stay on the host (see README: "ML models")
+      - ./backend/app/ml/models:/app/app/ml/models:ro
+      - ./backend/app/ml/data:/app/app/ml/data:ro
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    container_name: recruito_frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped

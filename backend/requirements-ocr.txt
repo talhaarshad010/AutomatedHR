@@ -1,0 +1,4 @@
+# Optional: OCR for scanned PDFs and image resumes (pulls in a large model).
+-r requirements.txt
+easyocr
+opencv-python-headless

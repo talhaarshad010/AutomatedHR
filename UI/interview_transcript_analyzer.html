@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transcript Analyzer - RECRUITO Intelligence HRMS</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary-container": "#1a2b3c",
+              "on-primary-fixed": "#0b1d2d",
+              "secondary-container": "#58bcfd",
+              "on-tertiary-fixed-variant": "#005049",
+              "on-tertiary": "#ffffff",
+              "on-error": "#ffffff",
+              "surface-container-low": "#f2f4f6",
+              "tertiary-fixed": "#89f5e7",
+              "on-secondary-fixed-variant": "#004b6f",
+              "on-tertiary-container": "#29a195",
+              "error": "#ba1a1a",
+              "on-secondary": "#ffffff",
+              "surface-container-highest": "#e0e3e5",
+              "surface-tint": "#4f6073",
+              "surface-bright": "#f7f9fb",
+              "primary-fixed": "#d2e4fb",
+              "surface": "#f7f9fb",
+              "inverse-surface": "#2d3133",
+              "on-primary-container": "#8192a7",
+              "on-primary-fixed-variant": "#38485a",
+              "tertiary": "#001916",
+              "on-background": "#191c1e",
+              "on-surface-variant": "#44474c",
+              "surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6",
+              "tertiary-fixed-dim": "#6bd8cb",
+              "inverse-primary": "#b7c8de",
+              "surface-container-lowest": "#ffffff",
+              "secondary-fixed": "#cae6ff",
+              "surface-dim": "#d8dadc",
+              "on-surface": "#191c1e",
+              "primary": "#041627",
+              "on-primary": "#ffffff",
+              "on-error-container": "#93000a",
+              "outline": "#74777d",
+              "primary-fixed-dim": "#b7c8de",
+              "secondary-fixed-dim": "#8ccdff",
+              "on-secondary-container": "#004a6d",
+              "outline-variant": "#c4c6cd",
+              "on-tertiary-fixed": "#00201d",
+              "surface-container-high": "#e6e8ea",
+              "inverse-on-surface": "#eff1f3",
+              "on-secondary-fixed": "#001e2f",
+              "secondary": "#006492",
+              "tertiary-container": "#00302b",
+              "surface-container": "#eceef0",
+              "background": "#f7f9fb"
+            },
+            fontFamily: {
+              "headline": ["Manrope"],
+              "body": ["Inter"],
+              "label": ["Inter"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-headline { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel { background: rgba(88, 188, 253, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(196, 198, 205, 0.15); }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- Sidebar Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 z-50 bg-slate-100 flex flex-col p-4 border-r-0 font-manrope text-sm font-medium tracking-wide">
+<div class="text-xl font-bold tracking-tighter text-slate-900 mb-8 px-2 flex items-center gap-3">
+<span class="w-8 h-8 bg-primary rounded flex items-center justify-center text-white text-xs">A</span>
+            RECRUITO
+        </div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 bg-white text-cyan-700 shadow-sm rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="group">group</span>
+<span>Candidates</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="work">work</span>
+<span>Jobs</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="analytics">analytics</span>
+<span>Analytics</span>
+</a>
+</nav>
+<div class="mt-auto pt-4 space-y-1">
+<button class="w-full bg-primary text-white py-2.5 rounded-md mb-6 font-semibold flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 duration-150">
+<span class="material-symbols-outlined text-sm" data-icon="add">add</span>
+                New Requisition
+            </button>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="help">help</span>
+<span>Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-slate-600 hover:bg-slate-200 rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="logout">logout</span>
+<span>Logout</span>
+</a>
+</div>
+</aside>
+<!-- Top App Bar -->
+<header class="w-full h-16 sticky top-0 z-40 bg-slate-50/80 backdrop-blur-md shadow-sm shadow-slate-200/50 flex items-center justify-between px-8 pl-72">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg" data-icon="search">search</span>
+<input class="w-full bg-slate-100 border-none rounded-full py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-secondary/40" placeholder="Search transcripts or candidates..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-slate-200/50 rounded-full transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-200/50 rounded-full transition-colors active:scale-95">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
+<img alt="Recruiter Profile Avatar" class="w-full h-full object-cover" data-alt="professional headshot of a male HR recruiter in a light blue shirt with a neutral office background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBaQZn2XIRd99kH9vFDdmByo3yF-vggqr84mq3mNJ8AnRwIcIXqW-8i8SsX6fExzQY3bZ6wgdMm221u3DdO8DoTRjKitigetIwtT2J_bv4csePoPPOgu_rkwteytiifpa69dxFIrG2eVp2Fd24g_A3nIySufr4LCJvCOWQ5sm3i89-drq1YgA9pSVzIcL987bKclxY1c3tnbEw5dByuu2eKvuJchTd1Uh0BA5c3a3xwdRGigRljo7zjixm2KewK9uENDjzN7ruqTnA"/>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pl-64 pt-6 min-h-screen bg-surface">
+<div class="max-w-7xl mx-auto px-8 py-8">
+<!-- Page Header -->
+<div class="mb-10">
+<h1 class="text-4xl font-extrabold tracking-tight text-primary mb-2">Transcript Analyzer</h1>
+<p class="text-on-surface-variant max-w-2xl">Leverage AI-driven cognitive analysis to decode interview performance and validate candidate technical proficiency.</p>
+</div>
+<div class="grid grid-cols-12 gap-8 items-start">
+<!-- Left Column: Input Section -->
+<div class="col-span-12 lg:col-span-7 space-y-6">
+<section class="bg-surface-container-lowest p-6 rounded-xl shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-sm font-bold tracking-widest text-on-surface-variant uppercase">INTERVIEW DATA INPUT</h2>
+<div class="flex gap-2">
+<span class="px-2 py-1 bg-secondary-fixed text-on-secondary-fixed-variant text-[10px] font-bold rounded">AI ENHANCED</span>
+</div>
+</div>
+<div class="relative">
+<textarea class="w-full h-96 bg-surface-container-low border-none rounded-lg p-6 text-sm font-body focus:ring-2 focus:ring-secondary/40 resize-none placeholder:text-slate-400" placeholder="Paste the full interview transcript here..."></textarea>
+<div class="absolute bottom-4 right-4 text-[10px] text-on-surface-variant font-mono">UTF-8 ENCODED</div>
+</div>
+<div class="mt-6 flex justify-end">
+<button class="bg-gradient-to-br from-secondary to-primary text-white px-8 py-3 rounded-full font-bold flex items-center gap-2 shadow-lg shadow-secondary/20 hover:shadow-xl active:scale-95 transition-all">
+<span class="material-symbols-outlined text-xl" data-icon="analytics">analytics</span>
+                                Analyze Performance
+                            </button>
+</div>
+</section>
+<!-- Match Score Comparison (Bento Grid Style) -->
+<div class="grid grid-cols-2 gap-6">
+<div class="bg-surface-container-low p-5 rounded-xl">
+<h3 class="text-xs font-bold text-on-surface-variant mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="verified_user">verified_user</span>
+                                KEYWORD EXTRACTION
+                            </h3>
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-on-surface">Matched Keywords</span>
+<span class="text-xs font-bold text-tertiary-container bg-tertiary-fixed px-2 py-0.5 rounded">14</span>
+</div>
+<div class="flex flex-wrap gap-1.5">
+<span class="text-[10px] bg-white px-2 py-1 rounded-md text-on-surface-variant border border-outline-variant/20">System Design</span>
+<span class="text-[10px] bg-white px-2 py-1 rounded-md text-on-surface-variant border border-outline-variant/20">Scalability</span>
+<span class="text-[10px] bg-white px-2 py-1 rounded-md text-on-surface-variant border border-outline-variant/20">Latency</span>
+<span class="text-[10px] bg-white px-2 py-1 rounded-md text-on-surface-variant border border-outline-variant/20">Concurrency</span>
+</div>
+<div class="pt-2 border-t border-outline-variant/10">
+<div class="flex items-center justify-between mb-2">
+<span class="text-xs font-medium text-on-surface">Missing Concepts</span>
+<span class="text-xs font-bold text-error bg-error-container px-2 py-0.5 rounded">03</span>
+</div>
+<div class="flex flex-wrap gap-1.5 opacity-60">
+<span class="text-[10px] bg-white px-2 py-1 rounded-md text-error">Microservices</span>
+<span class="text-[10px] bg-white px-2 py-1 rounded-md text-error">Kubernetes</span>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-5 rounded-xl">
+<h3 class="text-xs font-bold text-on-surface-variant mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="psychology">psychology</span>
+                                SENTIMENT ANALYSIS
+                            </h3>
+<div class="flex items-end gap-2 mb-2">
+<span class="text-3xl font-bold text-primary">82%</span>
+<span class="text-[10px] text-on-surface-variant mb-1">CONFIDENCE</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden mb-4">
+<div class="bg-secondary-container h-full w-[82%]"></div>
+</div>
+<p class="text-[11px] text-on-surface-variant leading-relaxed">Candidate displays high technical assurance with minor hesitation during the "System Failure" scenario discussion.</p>
+</div>
+</div>
+</div>
+<!-- Right Column: Results Section -->
+<div class="col-span-12 lg:col-span-5 space-y-6">
+<!-- Scoring Summary Card -->
+<section class="bg-primary-container text-white p-8 rounded-2xl relative overflow-hidden shadow-2xl">
+<!-- Decorative glow -->
+<div class="absolute -top-12 -right-12 w-48 h-48 bg-secondary-container/20 blur-[60px] rounded-full"></div>
+<h2 class="text-xs font-bold tracking-widest text-on-primary-container uppercase mb-8">COMPREHENSIVE ANALYSIS</h2>
+<div class="flex flex-col items-center text-center mb-8">
+<div class="relative w-40 h-40 flex items-center justify-center mb-4">
+<svg class="w-full h-full -rotate-90">
+<circle class="text-on-primary-fixed-variant" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-secondary-container" cx="80" cy="80" fill="transparent" r="70" stroke="currentColor" stroke-dasharray="440" stroke-dashoffset="44" stroke-width="8"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-4xl font-extrabold">9.2</span>
+<span class="text-[10px] font-bold text-on-primary-container">COMBINED SCORE</span>
+</div>
+</div>
+<div class="flex gap-4 w-full justify-between">
+<div class="text-left">
+<div class="text-[10px] font-bold text-on-primary-container">RESUME (40%)</div>
+<div class="text-xl font-bold">8.8</div>
+</div>
+<div class="text-right">
+<div class="text-[10px] font-bold text-on-primary-container">INTERVIEW (60%)</div>
+<div class="text-xl font-bold">9.4</div>
+</div>
+</div>
+</div>
+<div class="space-y-4">
+<div class="bg-white/5 p-4 rounded-xl border border-white/10">
+<div class="flex justify-between items-center mb-2">
+<span class="text-xs font-medium">Correctness Accuracy</span>
+<span class="text-xs font-bold text-tertiary-fixed">94%</span>
+</div>
+<div class="text-[11px] text-on-primary-container">Analysis against technical answer key shows high alignment on core architectural principles.</div>
+</div>
+</div>
+</section>
+<!-- Comparative Insights -->
+<section class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/10">
+<h3 class="text-xs font-bold tracking-widest text-on-surface-variant uppercase mb-4">MATCH INSIGHTS</h3>
+<div class="space-y-5">
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary" data-icon="bolt">bolt</span>
+</div>
+<div>
+<h4 class="text-xs font-bold text-primary mb-1">High Velocity Logic</h4>
+<p class="text-[11px] text-on-surface-variant">The candidate solved the live coding challenge 15% faster than the median for this role.</p>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-tertiary-container" data-icon="diversity_3">diversity_3</span>
+</div>
+<div>
+<h4 class="text-xs font-bold text-primary mb-1">Collaboration Fit</h4>
+<p class="text-[11px] text-on-surface-variant">Transcript indicates proactive clarification and structured communication typical of Lead level talent.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Candidate Reference Card -->
+<section class="glass-panel p-4 rounded-xl flex items-center gap-4">
+<img alt="Candidate" class="w-16 h-16 rounded-lg object-cover" data-alt="close up of a professional woman with a confident smile in a modern bright office environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbz6WfhGLNdrHfkOzAnFJ4O1fNaLWq4DP6xwcO0pgZapCNVxxjdDzYs1V8RzLNIjHRKy_NFkCkSaaf-L4wNHF7S7Bu2I7h_kAqrJ8zGwHfevPVuA-uVRzZBAoCcScp0JwJ3-hvAbEqIq3rio_xZ4Rm6YV8UCGLyrl2rYK-SA-VOI1DXDWam9NZXUddaJygkqjYqAY-zQcD6EQfB9vKY6RcbuDawYrOW1fQTer4hOBg_WOQNGyd4SyG0rb3Qj3VyviDXeXNPInnkt8"/>
+<div>
+<div class="text-sm font-bold text-primary">Elena Rodriguez</div>
+<div class="text-[10px] text-on-surface-variant mb-2">Senior Staff Engineer Applicant</div>
+<div class="flex gap-1">
+<span class="material-symbols-outlined text-xs text-secondary-container" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs text-secondary-container" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs text-secondary-container" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs text-secondary-container" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-xs text-secondary-container" data-icon="star_half" style="font-variation-settings: 'FILL' 1;">star_half</span>
+</div>
+</div>
+<button class="ml-auto p-2 bg-white rounded-lg shadow-sm">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="open_in_new">open_in_new</span>
+</button>
+</section>
+</div>
+</div>
+</div>
+</main>
+</body></html>

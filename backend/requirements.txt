@@ -1,0 +1,37 @@
+# ── Web / platform ───────────────────────────────────────────
+fastapi>=0.111.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+pydantic>=2.7.0,<3.0.0
+pydantic-settings>=2.3.0,<3.0.0
+pydantic[email]>=2.7.0,<3.0.0
+supabase>=2.5.0,<3.0.0
+python-dotenv>=1.0.0,<2.0.0
+PyJWT[crypto]>=2.8.0,<3.0.0
+python-multipart>=0.0.9
+reportlab>=4.1.0,<5.0.0
+httpx
+certifi
+
+# ── AI: interview evaluation & career coach ─────────────────
+google-genai
+
+# ── AI: resume screening engine ─────────────────────────────
+numpy
+scikit-learn
+spacy
+presidio-analyzer
+presidio-anonymizer
+transformers
+optimum[onnxruntime]
+onnxruntime
+torch
+dateparser
+
+# ── Document extraction ─────────────────────────────────────
+PyMuPDF
+pdfplumber
+python-docx
+
+# ── Tests ───────────────────────────────────────────────────
+pytest
+pytest-asyncio

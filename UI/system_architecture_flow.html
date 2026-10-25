@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ATAP System Architecture</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-secondary-container": "#004a6d",
+                        "surface-bright": "#f7f9fb",
+                        "on-primary-container": "#8192a7",
+                        "on-surface-variant": "#44474c",
+                        "surface-variant": "#e0e3e5",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "surface-dim": "#d8dadc",
+                        "outline-variant": "#c4c6cd",
+                        "secondary-fixed-dim": "#8ccdff",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-primary-fixed-variant": "#38485a",
+                        "secondary": "#006492",
+                        "on-secondary-fixed": "#001e2f",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#0b1d2d",
+                        "tertiary": "#001916",
+                        "secondary-container": "#58bcfd",
+                        "error": "#ba1a1a",
+                        "surface": "#f7f9fb",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-container": "#29a195",
+                        "on-surface": "#191c1e",
+                        "inverse-primary": "#b7c8de",
+                        "primary": "#041627",
+                        "surface-container-low": "#f2f4f6",
+                        "primary-fixed": "#d2e4fb",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#cae6ff",
+                        "outline": "#74777d",
+                        "surface-container": "#eceef0",
+                        "on-tertiary-fixed": "#00201d",
+                        "on-error": "#ffffff",
+                        "on-background": "#191c1e",
+                        "inverse-on-surface": "#eff1f3",
+                        "inverse-surface": "#2d3133",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#00302b",
+                        "primary-container": "#1a2b3c",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "surface-container-high": "#e6e8ea",
+                        "primary-fixed-dim": "#b7c8de",
+                        "surface-tint": "#4f6073",
+                        "on-secondary-fixed-variant": "#004b6f",
+                        "background": "#f7f9fb"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dotted-path {
+            background-image: radial-gradient(#c4c6cd 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-fixed">
+<!-- Top Navigation Shell -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#f7f9fb] flex justify-between items-center w-full px-6 py-3">
+<div class="flex items-center gap-8">
+<span class="text-xl font-extrabold text-[#041627] tracking-tighter font-headline">ATAP</span>
+<nav class="hidden md:flex gap-6 items-center">
+<a class="text-slate-500 hover:text-[#041627] font-headline font-bold tracking-tight text-sm" href="#">Jobs</a>
+<a class="text-slate-500 hover:text-[#041627] font-headline font-bold tracking-tight text-sm" href="#">Candidates</a>
+<a class="text-slate-500 hover:text-[#041627] font-headline font-bold tracking-tight text-sm" href="#">Interviews</a>
+<a class="text-[#006492] font-semibold border-b-2 border-[#006492] font-headline tracking-tight text-sm" href="#">Analytics</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-slate-500 hover:bg-slate-100 transition-colors rounded-full">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-slate-500 hover:bg-slate-100 transition-colors rounded-full">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden">
+<img alt="Recruiter Profile" data-alt="professional portrait of a recruiter in a modern office setting with soft natural lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvQ9Bp10f56whdOIC2zwvZTfOBf-fZgeybykrgenpnBy_9fUJiIXeJWxA3at_PHnC7BGlfSr4i2bzt85NWnXNPd2bfL7f-0JKm17v4tkbZ3YGs-5lVh7T9L2la53pY4LruiwmLhZSR6h71sqi0t4X1RV55JtE_KMmIwbCveXYuI7OpiR6WhUJKgcrNoIj5M-8YR6U-iu2i7XZ2d0ki5OLxalRan4nJFwmM3g95zQ_d9vVj5yrz_BuRZvAjhh44h8-Oruerc-SzbV0"/>
+</div>
+</div>
+</header>
+<!-- Side Navigation Shell -->
+<aside class="hidden lg:flex flex-col h-screen w-64 fixed left-0 top-0 bg-[#f2f4f6] py-8 z-40">
+<div class="px-6 mb-10">
+<span class="font-headline uppercase tracking-widest text-xs font-bold text-[#041627]">Talent Intelligence</span>
+<p class="text-[10px] text-slate-500 mt-1">Cognitive Architect v2.4</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-6 py-3 text-slate-600 hover:bg-slate-200/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">dashboard</span>
+<span class="font-label text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-600 hover:bg-slate-200/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">work</span>
+<span class="font-label text-sm font-medium">Postings</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-600 hover:bg-slate-200/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">group</span>
+<span class="font-label text-sm font-medium">Talent Pool</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 text-slate-600 hover:bg-slate-200/50 transition-all" href="#">
+<span class="material-symbols-outlined text-xl">calendar_today</span>
+<span class="font-label text-sm font-medium">Schedule</span>
+</a>
+<a class="flex items-center gap-3 px-6 py-3 bg-white text-[#006492] rounded-r-full shadow-sm transition-all translate-x-1" href="#">
+<span class="material-symbols-outlined text-xl">psychology</span>
+<span class="font-label text-sm font-medium">AI Insights</span>
+</a>
+</nav>
+<div class="px-6 mt-auto">
+<button class="w-full bg-primary text-white py-3 px-4 rounded-md text-sm font-semibold flex items-center justify-center gap-2 hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-lg">add</span>
+                New Job Posting
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="lg:ml-64 pt-20 px-6 pb-12 min-h-screen dotted-path">
+<!-- Header Section -->
+<header class="max-w-7xl mx-auto mb-12">
+<h1 class="font-headline text-4xl font-extrabold text-primary tracking-tight mb-2">ATAP System Architecture</h1>
+<p class="text-on-surface-variant font-body max-w-2xl">Visualizing the cognitive infrastructure behind AI-augmented talent acquisition, from vector embedding to the multi-state interview engine.</p>
+</header>
+<!-- Diagram Grid -->
+<div class="max-w-7xl mx-auto grid grid-cols-12 gap-8 items-start">
+<!-- Column 1: Intake & Scoring -->
+<section class="col-span-12 xl:col-span-4 space-y-8">
+<div class="flex items-center gap-3 mb-6">
+<div class="bg-secondary-container/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-secondary">person_add</span>
+</div>
+<h2 class="font-headline text-xl font-bold">Candidate Ingestion</h2>
+</div>
+<!-- Registration Block -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm relative">
+<div class="flex justify-between items-start mb-4">
+<span class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Input Node</span>
+<span class="material-symbols-outlined text-slate-300">input</span>
+</div>
+<h3 class="font-headline font-bold text-primary mb-2">Candidate Registration</h3>
+<p class="text-xs text-on-surface-variant mb-4">Parsing resumes &amp; social metadata into structured JSON.</p>
+<div class="flex gap-2">
+<div class="px-2 py-1 bg-surface-container text-[10px] rounded font-mono text-slate-600">.pdf</div>
+<div class="px-2 py-1 bg-surface-container text-[10px] rounded font-mono text-slate-600">.docx</div>
+<div class="px-2 py-1 bg-surface-container text-[10px] rounded font-mono text-slate-600">LinkedIn API</div>
+</div>
+</div>
+<!-- Connection Arrow (Visual) -->
+<div class="flex justify-center">
+<span class="material-symbols-outlined text-secondary-container text-4xl">south</span>
+</div>
+<!-- AI Scorer Block -->
+<div class="bg-primary text-on-primary p-6 rounded-xl shadow-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary/10 -mr-16 -mt-16 rounded-full blur-3xl"></div>
+<div class="flex justify-between items-start mb-4">
+<span class="text-[10px] font-bold tracking-widest text-tertiary-fixed uppercase">Inference Engine</span>
+<span class="material-symbols-outlined text-tertiary-fixed" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<h3 class="font-headline font-bold text-white text-lg mb-2">The 'Scorer' Engine</h3>
+<p class="text-xs text-on-primary-container mb-4">Calculating match density using Cosine Similarity between vector embeddings.</p>
+<div class="space-y-3">
+<div class="h-1.5 w-full bg-primary-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary-container w-[88%]"></div>
+</div>
+<div class="flex justify-between text-[10px] font-mono">
+<span>Score: 0.884</span>
+<span>p_value: &lt; 0.001</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Column 2: Interview State Machine -->
+<section class="col-span-12 xl:col-span-5 bg-white/40 backdrop-blur-md rounded-2xl p-8 border-2 border-white/50 relative">
+<div class="flex items-center gap-3 mb-10">
+<div class="bg-tertiary-fixed/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-tertiary-container">account_tree</span>
+</div>
+<h2 class="font-headline text-xl font-bold">Interview State Machine</h2>
+</div>
+<div class="space-y-12 relative">
+<!-- Vertical Connector Line -->
+<div class="absolute left-6 top-6 bottom-6 w-0.5 bg-slate-200 dashed"></div>
+<!-- Round 1 -->
+<div class="flex gap-6 relative z-10">
+<div class="w-12 h-12 bg-white border-2 border-secondary rounded-full flex items-center justify-center text-secondary font-bold shrink-0">1</div>
+<div class="flex-1 bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+<h4 class="font-headline font-bold text-sm">Round 1: HR Screening</h4>
+<p class="text-xs text-on-surface-variant mt-1">Cultural alignment &amp; compensation benchmarking.</p>
+<div class="mt-3 flex items-center gap-2">
+<span class="px-2 py-0.5 bg-secondary/10 text-secondary text-[9px] font-bold uppercase rounded">Status: Pass</span>
+<span class="material-symbols-outlined text-sm text-secondary">trending_flat</span>
+</div>
+</div>
+</div>
+<!-- Round 2 -->
+<div class="flex gap-6 relative z-10">
+<div class="w-12 h-12 bg-white border-2 border-secondary rounded-full flex items-center justify-center text-secondary font-bold shrink-0">2</div>
+<div class="flex-1 bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
+<div class="flex justify-between">
+<h4 class="font-headline font-bold text-sm">Round 2: Technical Review</h4>
+<span class="material-symbols-outlined text-amber-500 text-sm">hourglass_empty</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1">Live coding &amp; system design architecture evaluation.</p>
+<!-- Transcript Sub-module -->
+<div class="mt-4 p-3 bg-surface-container-low rounded-lg border-l-4 border-secondary">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-xs">mic</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Transcript Analyzer</span>
+</div>
+<p class="text-[10px] italic text-slate-500">"Analyzing sentiment and keyword frequency in real-time..."</p>
+</div>
+</div>
+</div>
+<!-- Round 3 -->
+<div class="flex gap-6 relative z-10">
+<div class="w-12 h-12 bg-slate-100 border-2 border-slate-300 rounded-full flex items-center justify-center text-slate-400 font-bold shrink-0">3</div>
+<div class="flex-1 bg-slate-50 p-5 rounded-xl border border-slate-200">
+<h4 class="font-headline font-bold text-sm text-slate-400">Round 3: CEO / Executive</h4>
+<p class="text-xs text-slate-400 mt-1">Vision mapping and strategic leadership interview.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Column 3: Persistence Layer -->
+<section class="col-span-12 xl:col-span-3 space-y-6">
+<div class="flex items-center gap-3 mb-6">
+<div class="bg-primary-container/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-primary">database</span>
+</div>
+<h2 class="font-headline text-xl font-bold">Persistence Layer</h2>
+</div>
+<!-- Database Table: Users -->
+<div class="bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm">
+<div class="bg-slate-800 text-white px-4 py-2 flex items-center justify-between">
+<span class="text-[10px] font-mono font-bold">TABLE: Users</span>
+<span class="material-symbols-outlined text-xs">table_chart</span>
+</div>
+<div class="p-3 space-y-2">
+<div class="flex justify-between text-[11px] border-b border-slate-50 pb-1">
+<span class="font-mono text-secondary">uuid</span>
+<span class="text-slate-400">PK</span>
+</div>
+<div class="flex justify-between text-[11px] border-b border-slate-50 pb-1">
+<span class="font-mono text-slate-600">email</span>
+<span class="text-slate-400">varchar</span>
+</div>
+<div class="flex justify-between text-[11px]">
+<span class="font-mono text-slate-600">auth_token</span>
+<span class="text-slate-400">hash</span>
+</div>
+</div>
+</div>
+<!-- Database Table: Jobs -->
+<div class="bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm">
+<div class="bg-slate-800 text-white px-4 py-2 flex items-center justify-between">
+<span class="text-[10px] font-mono font-bold">TABLE: Jobs</span>
+<span class="material-symbols-outlined text-xs">table_chart</span>
+</div>
+<div class="p-3 space-y-2">
+<div class="flex justify-between text-[11px] border-b border-slate-50 pb-1">
+<span class="font-mono text-secondary">job_id</span>
+<span class="text-slate-400">PK</span>
+</div>
+<div class="flex justify-between text-[11px] border-b border-slate-50 pb-1">
+<span class="font-mono text-slate-600">embedding</span>
+<span class="text-slate-400">vector(1536)</span>
+</div>
+<div class="flex justify-between text-[11px]">
+<span class="font-mono text-slate-600">status</span>
+<span class="text-slate-400">enum</span>
+</div>
+</div>
+</div>
+<!-- Database Table: Applications -->
+<div class="bg-white rounded-lg overflow-hidden border border-slate-200 shadow-sm">
+<div class="bg-slate-800 text-white px-4 py-2 flex items-center justify-between">
+<span class="text-[10px] font-mono font-bold">TABLE: Applications</span>
+<span class="material-symbols-outlined text-xs">table_chart</span>
+</div>
+<div class="p-3 space-y-2">
+<div class="flex justify-between text-[11px] border-b border-slate-50 pb-1">
+<span class="font-mono text-secondary">app_id</span>
+<span class="text-slate-400">PK</span>
+</div>
+<div class="flex justify-between text-[11px] border-b border-slate-50 pb-1">
+<span class="font-mono text-slate-600">score</span>
+<span class="text-slate-400">float8</span>
+</div>
+<div class="flex justify-between text-[11px]">
+<span class="font-mono text-slate-600">state</span>
+<span class="text-slate-400">fkey</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Footer Metric / System Health -->
+<div class="max-w-7xl mx-auto mt-16 p-6 bg-surface-container-high rounded-xl flex flex-wrap gap-12 items-center justify-center border-t border-white/50">
+<div class="text-center">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Total Records</p>
+<p class="text-2xl font-headline font-extrabold text-primary">1.2M+</p>
+</div>
+<div class="h-10 w-px bg-slate-300 hidden md:block"></div>
+<div class="text-center">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Avg Score Latency</p>
+<p class="text-2xl font-headline font-extrabold text-primary">42ms</p>
+</div>
+<div class="h-10 w-px bg-slate-300 hidden md:block"></div>
+<div class="text-center">
+<p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Integration Nodes</p>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+<p class="text-2xl font-headline font-extrabold text-primary">Active</p>
+</div>
+</div>
+</div>
+</main>
+<!-- Visual Accents -->
+<div class="fixed top-20 right-10 -z-10 w-[500px] h-[500px] bg-secondary/5 rounded-full blur-[120px]"></div>
+<div class="fixed bottom-10 left-80 -z-10 w-[400px] h-[400px] bg-tertiary-fixed/10 rounded-full blur-[100px]"></div>
+</body></html>

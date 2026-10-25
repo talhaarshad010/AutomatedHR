@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RECRUITO | Nexus Intelligence Configuration</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-secondary-container": "#004a6d",
+                        "surface-bright": "#f7f9fb",
+                        "on-primary-container": "#8192a7",
+                        "on-surface-variant": "#44474c",
+                        "surface-variant": "#e0e3e5",
+                        "tertiary-fixed-dim": "#6bd8cb",
+                        "surface-dim": "#d8dadc",
+                        "outline-variant": "#c4c6cd",
+                        "secondary-fixed-dim": "#8ccdff",
+                        "tertiary-fixed": "#89f5e7",
+                        "on-primary-fixed-variant": "#38485a",
+                        "secondary": "#006492",
+                        "on-secondary-fixed": "#001e2f",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#0b1d2d",
+                        "tertiary": "#001916",
+                        "secondary-container": "#58bcfd",
+                        "error": "#ba1a1a",
+                        "surface": "#f7f9fb",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-container": "#29a195",
+                        "on-surface": "#191c1e",
+                        "inverse-primary": "#b7c8de",
+                        "primary": "#041627",
+                        "surface-container-low": "#f2f4f6",
+                        "primary-fixed": "#d2e4fb",
+                        "on-secondary": "#ffffff",
+                        "secondary-fixed": "#cae6ff",
+                        "outline": "#74777d",
+                        "surface-container": "#eceef0",
+                        "on-tertiary-fixed": "#00201d",
+                        "on-error": "#ffffff",
+                        "on-background": "#191c1e",
+                        "inverse-on-surface": "#eff1f3",
+                        "inverse-surface": "#2d3133",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "tertiary-container": "#00302b",
+                        "primary-container": "#1a2b3c",
+                        "on-primary": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005049",
+                        "surface-container-high": "#e6e8ea",
+                        "primary-fixed-dim": "#b7c8de",
+                        "surface-tint": "#4f6073",
+                        "on-secondary-fixed-variant": "#004b6f",
+                        "background": "#f7f9fb"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #e0e3e5;
+            border-radius: 5px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #006492;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- SideNavBar (Authority Source: JSON) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#f2f4f6] dark:bg-[#041627] flex flex-col py-8 z-50 no-border shadow-[1px_0_0_0_rgba(0,0,0,0.05)]">
+<div class="px-6 mb-10">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-white text-sm" data-icon="psychology">psychology</span>
+</div>
+<div>
+<h1 class="font-['Manrope'] uppercase tracking-widest text-xs font-bold text-[#041627] dark:text-[#f7f9fb]">Cognitive Architect</h1>
+<p class="text-[10px] text-slate-500 font-medium">Talent Intelligence</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="group flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out font-['Inter'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="dashboard">dashboard</span>
+                Dashboard
+            </a>
+<a class="group flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out font-['Inter'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="work">work</span>
+                Postings
+            </a>
+<a class="group flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out font-['Inter'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="group">group</span>
+                Talent Pool
+            </a>
+<a class="group flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out font-['Inter'] text-sm font-medium" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="calendar_today">calendar_today</span>
+                Schedule
+            </a>
+<a class="group flex items-center px-6 py-3 bg-white dark:bg-[#1a2b3c] text-[#006492] dark:text-[#89f5e7] rounded-l-none rounded-r-full shadow-sm transition-all duration-200 ease-in-out font-['Inter'] text-sm font-medium translate-x-1" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="psychology">psychology</span>
+                AI Insights
+            </a>
+</nav>
+<div class="px-6 pt-6 mt-auto border-t border-slate-200/50">
+<a class="flex items-center px-2 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 text-sm font-medium transition-all" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="help">help</span>
+                Support
+            </a>
+<a class="flex items-center px-2 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 text-sm font-medium transition-all" href="#">
+<span class="material-symbols-outlined mr-3 text-lg" data-icon="settings">settings</span>
+                Settings
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-64 min-h-screen bg-surface p-10">
+<!-- Header -->
+<header class="mb-12 flex justify-between items-end">
+<div>
+<h2 class="text-4xl font-headline font-extrabold text-primary tracking-tight">Model Configuration</h2>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-2.5 rounded-md border-outline-variant border-[1.5px] text-on-surface-variant text-sm font-semibold hover:bg-surface-container-low transition-colors">Discard Changes</button>
+<button class="px-8 py-2.5 rounded-md bg-gradient-to-br from-primary to-primary-container text-white text-sm font-bold shadow-lg shadow-primary/10 hover:shadow-primary/20 transition-all">Publish Model v2.4</button>
+</div>
+</header>
+<!-- Configuration Grid -->
+<div class="grid grid-cols-12 gap-8">
+<!-- Left Column: Weighting & Thresholds -->
+<div class="col-span-12 lg:col-span-7 space-y-8">
+<!-- Matching Weights Card -->
+<section class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm">
+<div class="flex items-center justify-between mb-8">
+<div>
+<h3 class="text-xl font-headline font-bold text-primary">Matching Engine Weights</h3>
+<p class="text-on-surface-variant text-sm mt-1">Fine-tune how the AI prioritizes candidate signals.</p>
+</div>
+<span class="material-symbols-outlined text-secondary-container" data-icon="info" style="font-variation-settings: 'FILL' 1;">info</span>
+</div>
+<div class="space-y-10">
+<!-- Resume Match Weight -->
+<div class="space-y-4">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-primary uppercase tracking-wider">Resume Match Intensity</label>
+<span class="text-2xl font-headline font-extrabold text-secondary">40%</span>
+</div>
+<input class="w-full" max="100" min="0" type="range" value="40"/>
+<div class="flex justify-between text-[10px] text-on-surface-variant font-medium uppercase tracking-tighter">
+<span>Low Sensitivity</span>
+<span>Default: Semantic Baseline</span>
+<span>High Precision</span>
+</div>
+</div>
+<!-- Interview Rounds Weight -->
+<div class="space-y-4">
+<div class="flex justify-between items-end">
+<label class="text-sm font-bold text-primary uppercase tracking-wider">Interview Performance Weight</label>
+<span class="text-2xl font-headline font-extrabold text-secondary">60%</span>
+</div>
+<input class="w-full" max="100" min="0" type="range" value="60"/>
+<div class="flex justify-between text-[10px] text-on-surface-variant font-medium uppercase tracking-tighter">
+<span>Soft Skills Only</span>
+<span>Standard Evaluation</span>
+<span>Performance Critical</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Workflow Thresholds -->
+<section class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm">
+<h3 class="text-xl font-headline font-bold text-primary mb-6">Workflow Automation</h3>
+<div class="grid grid-cols-2 gap-6">
+<div class="bg-surface-container-low p-6 rounded-xl border border-transparent hover:border-secondary/20 transition-all">
+<label class="block text-xs font-bold text-primary-container uppercase tracking-widest mb-4">Promotion Threshold</label>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-headline font-extrabold text-primary">82</span>
+<span class="text-on-surface-variant font-medium text-sm">/ 100</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-3 leading-relaxed">Score required to auto-advance from <span class="font-bold text-primary">HR Round</span> to <span class="font-bold text-primary">Technical Round</span>.</p>
+</div>
+<div class="bg-surface-container-low p-6 rounded-xl border border-transparent hover:border-secondary/20 transition-all flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<label class="block text-xs font-bold text-primary-container uppercase tracking-widest">Auto-Email Candidates</label>
+<div class="w-10 h-5 bg-secondary rounded-full relative cursor-pointer">
+<div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div>
+</div>
+</div>
+<div class="mt-4">
+<div class="flex items-center gap-2 text-xs font-medium text-on-secondary-container bg-secondary-fixed px-2 py-1 rounded w-fit">
+<span class="material-symbols-outlined text-[14px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                    SMTP Connected
+                                </div>
+</div>
+</div>
+</div>
+</section>
+<!-- Model Selection -->
+<section class="bg-surface-container-lowest rounded-2xl p-8 shadow-sm">
+<h3 class="text-xl font-headline font-bold text-primary mb-6">Vectorization Logic</h3>
+<div class="flex gap-4">
+<button class="flex-1 p-5 rounded-xl border-2 border-secondary bg-secondary/5 text-left transition-all">
+<div class="flex justify-between items-start mb-2">
+<span class="font-bold text-primary">Word2Vec (Neural)</span>
+<span class="material-symbols-outlined text-secondary" data-icon="radio_button_checked">radio_button_checked</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">Contextual embedding using multi-layer neural networks. Recommended for high-volume roles.</p>
+</button>
+<button class="flex-1 p-5 rounded-xl border-2 border-outline-variant bg-transparent text-left hover:bg-surface-container-low transition-all group">
+<div class="flex justify-between items-start mb-2">
+<span class="font-bold text-on-surface-variant group-hover:text-primary transition-colors">TF-IDF (Statistical)</span>
+<span class="material-symbols-outlined text-outline-variant" data-icon="radio_button_unchecked">radio_button_unchecked</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed opacity-60">Classical keyword frequency matching. Best for highly specialized technical requirements.</p>
+</button>
+</div>
+</section>
+</div>
+<!-- Right Column: Intelligence Logs & System Health -->
+<div class="col-span-12 lg:col-span-5 space-y-8">
+<!-- System Health Summary -->
+<div class="bg-primary text-white rounded-2xl p-8 overflow-hidden relative">
+<div class="absolute top-0 right-0 w-32 h-32 bg-secondary/20 blur-3xl rounded-full translate-x-10 -translate-y-10"></div>
+<div class="relative z-10">
+<div class="flex items-center gap-3 mb-6">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed animate-pulse"></span>
+<span class="text-xs font-bold uppercase tracking-widest text-on-primary-container">Engine Status: Optimal</span>
+</div>
+<div class="grid grid-cols-2 gap-8">
+<div>
+<div class="text-[10px] text-on-primary-container font-bold uppercase tracking-widest mb-1">Processing Speed</div>
+<div class="text-2xl font-headline font-extrabold">124ms <span class="text-xs font-normal text-on-primary-container">/ candidate</span></div>
+</div>
+<div>
+<div class="text-[10px] text-on-primary-container font-bold uppercase tracking-widest mb-1">Match Accuracy</div>
+<div class="text-2xl font-headline font-extrabold">98.4%</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Intelligence Logs (The Stream) -->
+<section class="bg-surface-container-high rounded-2xl flex flex-col h-[640px] shadow-sm">
+<div class="p-6 border-b border-outline-variant/10 flex justify-between items-center">
+<h3 class="text-sm font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-lg" data-icon="terminal">terminal</span>
+                            Intelligence Logs
+                        </h3>
+<div class="flex gap-2">
+<div class="w-2 h-2 rounded-full bg-error/40"></div>
+<div class="w-2 h-2 rounded-full bg-secondary/40"></div>
+<div class="w-2 h-2 rounded-full bg-tertiary-fixed/40"></div>
+</div>
+</div>
+<div class="flex-1 p-6 font-['Inter'] text-[11px] overflow-y-auto space-y-4">
+<!-- Log Entry -->
+<div class="group">
+<div class="flex justify-between text-on-surface-variant mb-1">
+<span class="font-mono text-secondary">[14:22:05]</span>
+<span class="opacity-50 tracking-tighter uppercase">Parsing Engine</span>
+</div>
+<p class="text-on-surface font-medium border-l-2 border-secondary pl-3 group-hover:border-tertiary-fixed transition-colors">
+                                Success: Candidate <span class="text-secondary font-bold">#49221-A</span> (Data Engineer) parsed. Word2Vec vectorization complete.
+                            </p>
+</div>
+<div class="group">
+<div class="flex justify-between text-on-surface-variant mb-1">
+<span class="font-mono text-secondary">[14:21:58]</span>
+<span class="opacity-50 tracking-tighter uppercase">Match Event</span>
+</div>
+<p class="text-on-surface font-medium border-l-2 border-secondary pl-3">
+                                Match Score <span class="text-tertiary-fixed-dim bg-tertiary-container px-1 rounded">89.2%</span> generated for Job <span class="font-bold">SR_FRONTEND_01</span>. Promotion trigger pending.
+                            </p>
+</div>
+<div class="group opacity-70">
+<div class="flex justify-between text-on-surface-variant mb-1">
+<span class="font-mono text-secondary">[14:21:42]</span>
+<span class="opacity-50 tracking-tighter uppercase">SMTP Gateway</span>
+</div>
+<p class="text-on-surface font-medium border-l-2 border-outline pl-3">
+                                Outgoing: Interview confirmation sent to <span class="italic text-on-surface-variant">m.roberts@domain.io</span>
+</p>
+</div>
+<div class="group">
+<div class="flex justify-between text-on-surface-variant mb-1">
+<span class="font-mono text-secondary">[14:20:11]</span>
+<span class="opacity-50 tracking-tighter uppercase">System Audit</span>
+</div>
+<p class="text-on-surface font-medium border-l-2 border-secondary pl-3">
+                                Intelligence weight re-calibrated. Bias-detection filter <span class="text-secondary">v4.1</span> active.
+                            </p>
+</div>
+<div class="group">
+<div class="flex justify-between text-on-surface-variant mb-1">
+<span class="font-mono text-secondary">[14:18:55]</span>
+<span class="opacity-50 tracking-tighter uppercase">API Sync</span>
+</div>
+<p class="text-on-surface font-medium border-l-2 border-secondary pl-3">
+                                LinkedIn Talent Insights sync successful. 42 new profiles indexed to <span class="font-bold">Nexus Pool</span>.
+                            </p>
+</div>
+<div class="group">
+<div class="flex justify-between text-on-surface-variant mb-1">
+<span class="font-mono text-secondary">[14:15:22]</span>
+<span class="opacity-50 tracking-tighter uppercase">Error Log</span>
+</div>
+<p class="text-on-surface font-medium border-l-2 border-error pl-3">
+<span class="text-error font-bold">Warning:</span> Resume #31192 failed parsing. Structure unrecognized (Encrypted PDF).
+                            </p>
+</div>
+<div class="group">
+<div class="flex justify-between text-on-surface-variant mb-1">
+<span class="font-mono text-secondary">[14:12:00]</span>
+<span class="opacity-50 tracking-tighter uppercase">Parsing Engine</span>
+</div>
+<p class="text-on-surface font-medium border-l-2 border-secondary pl-3">
+                                Multi-modal processing initialized for 14 portfolio images (Candidate #3001).
+                            </p>
+</div>
+</div>
+<!-- Visual Tech Graphic Overlay -->
+<div class="h-32 p-6 flex items-end gap-1 overflow-hidden opacity-30 pointer-events-none">
+<div class="flex-1 bg-secondary rounded-t h-8"></div>
+<div class="flex-1 bg-secondary rounded-t h-12"></div>
+<div class="flex-1 bg-secondary rounded-t h-6"></div>
+<div class="flex-1 bg-secondary rounded-t h-16"></div>
+<div class="flex-1 bg-secondary rounded-t h-10"></div>
+<div class="flex-1 bg-secondary rounded-t h-20"></div>
+<div class="flex-1 bg-secondary rounded-t h-14"></div>
+<div class="flex-1 bg-secondary rounded-t h-24"></div>
+<div class="flex-1 bg-secondary rounded-t h-18"></div>
+<div class="flex-1 bg-secondary rounded-t h-32"></div>
+</div>
+</section>
+</div>
+</div>
+<!-- Footer Help / AI Advisory -->
+<footer class="mt-16 flex items-center justify-between border-t border-outline-variant/30 pt-8">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-secondary-fixed rounded-lg flex items-center justify-center">
+<span class="material-symbols-outlined text-on-secondary-fixed" data-icon="auto_awesome">auto_awesome</span>
+</div>
+</div>
+<div class="flex gap-8 text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">
+<a class="hover:text-secondary transition-colors" href="#">API Documentation</a>
+<a class="hover:text-secondary transition-colors" href="#">Bias Mitigation Report</a>
+<a class="hover:text-secondary transition-colors" href="#">Privacy Policy</a>
+</div>
+</footer>
+</main>
+</body></html>

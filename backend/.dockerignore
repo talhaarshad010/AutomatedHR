@@ -1,0 +1,7 @@
+.venv
+__pycache__
+.pytest_cache
+.env
+*.local.md
+app/ml/models
+app/ml/data

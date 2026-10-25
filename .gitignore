@@ -1,0 +1,47 @@
+# Secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+mlruns/
+*.db
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+*.log
+
+# ML models and datasets (large binaries)
+*.onnx
+*.safetensors
+*.zip
+ResumeScreening/models/
+ResumeScreening/data/
+backend/app/ml/models/*/
+backend/app/ml/data/
+
+# Personal data (real resumes)
+ResumeScreening/TestCvs/
+ResumeScreening/ui/assets/
+backend/tests/fixtures/cvs/
+
+# OS
+.DS_Store
+
+# Local seed credentials
+*.local.md
+
+# Deploy tokens
+deploy/.vercel-token
+
+# Local tooling and nested legacy repo
+.claude/
+IntervierwEvaluation/ui/

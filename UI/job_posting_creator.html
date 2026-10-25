@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RECRUITO | Create Job Posting</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "on-secondary-container": "#004a6d",
+                "surface-bright": "#f7f9fb",
+                "on-primary-container": "#8192a7",
+                "on-surface-variant": "#44474c",
+                "surface-variant": "#e0e3e5",
+                "tertiary-fixed-dim": "#6bd8cb",
+                "surface-dim": "#d8dadc",
+                "outline-variant": "#c4c6cd",
+                "secondary-fixed-dim": "#8ccdff",
+                "tertiary-fixed": "#89f5e7",
+                "on-primary-fixed-variant": "#38485a",
+                "secondary": "#006492",
+                "on-secondary-fixed": "#001e2f",
+                "error-container": "#ffdad6",
+                "on-primary-fixed": "#0b1d2d",
+                "tertiary": "#001916",
+                "secondary-container": "#58bcfd",
+                "error": "#ba1a1a",
+                "surface": "#f7f9fb",
+                "surface-container-highest": "#e0e3e5",
+                "on-tertiary": "#ffffff",
+                "on-tertiary-container": "#29a195",
+                "on-surface": "#191c1e",
+                "inverse-primary": "#b7c8de",
+                "primary": "#041627",
+                "surface-container-low": "#f2f4f6",
+                "primary-fixed": "#d2e4fb",
+                "on-secondary": "#ffffff",
+                "secondary-fixed": "#cae6ff",
+                "outline": "#74777d",
+                "surface-container": "#eceef0",
+                "on-tertiary-fixed": "#00201d",
+                "on-error": "#ffffff",
+                "on-background": "#191c1e",
+                "inverse-on-surface": "#eff1f3",
+                "inverse-surface": "#2d3133",
+                "surface-container-lowest": "#ffffff",
+                "on-error-container": "#93000a",
+                "tertiary-container": "#00302b",
+                "primary-container": "#1a2b3c",
+                "on-primary": "#ffffff",
+                "on-tertiary-fixed-variant": "#005049",
+                "surface-container-high": "#e6e8ea",
+                "primary-fixed-dim": "#b7c8de",
+                "surface-tint": "#4f6073",
+                "on-secondary-fixed-variant": "#004b6f",
+                "background": "#f7f9fb"
+              },
+              fontFamily: {
+                "headline": ["Manrope"],
+                "body": ["Inter"],
+                "label": ["Inter"]
+              },
+              borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(88, 188, 253, 0.1);
+            backdrop-filter: blur(12px);
+        }
+        .ai-gradient {
+            background: linear-gradient(135deg, #041627 0%, #1a2b3c 100%);
+        }
+        .ai-accent-gradient {
+            background: linear-gradient(135deg, #006492 0%, #58bcfd 100%);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface flex min-h-screen">
+<!-- SideNavBar (Authority Source: JSON) -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#f2f4f6] dark:bg-[#041627] flex flex-col h-full py-8 no-border shadow-[1px_0_0_0_rgba(0,0,0,0.05)] z-50">
+<div class="px-6 mb-10">
+<h2 class="font-['Manrope'] uppercase tracking-widest text-xs font-bold text-[#041627] dark:text-[#f7f9fb]">Cognitive Architect</h2>
+<p class="text-[10px] text-slate-500 font-medium">Talent Intelligence</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-lg">dashboard</span>
+<span class="font-['Inter'] text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center px-6 py-3 bg-white dark:bg-[#1a2b3c] text-[#006492] dark:text-[#89f5e7] rounded-l-none rounded-r-full shadow-sm translate-x-1 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-lg">work</span>
+<span class="font-['Inter'] text-sm font-medium">Postings</span>
+</a>
+<a class="flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-lg">group</span>
+<span class="font-['Inter'] text-sm font-medium">Talent Pool</span>
+</a>
+<a class="flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-lg">calendar_today</span>
+<span class="font-['Inter'] text-sm font-medium">Schedule</span>
+</a>
+<a class="flex items-center px-6 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition-all duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined mr-3 text-lg">psychology</span>
+<span class="font-['Inter'] text-sm font-medium">AI Insights</span>
+</a>
+</nav>
+<div class="mt-auto px-6 space-y-4">
+<button class="w-full ai-accent-gradient text-white py-3 rounded-full text-xs font-bold uppercase tracking-wider shadow-lg hover:shadow-cyan-500/20 transition-all">
+                New Job Posting
+            </button>
+<div class="pt-4 space-y-1">
+<a class="flex items-center py-2 text-slate-500 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-lg">help</span>
+<span class="text-xs font-medium">Support</span>
+</a>
+<a class="flex items-center py-2 text-slate-500 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-lg">settings</span>
+<span class="text-xs font-medium">Settings</span>
+</a>
+</div>
+</div>
+</aside>
+<main class="ml-64 flex-1 min-h-screen flex flex-col">
+<!-- TopNavBar (Authority Source: JSON) -->
+<header class="sticky top-0 z-40 bg-[#f7f9fb] dark:bg-[#041627] no-border bg-[#f2f4f6] dark:bg-[#1a2b3c] flex justify-between items-center w-full px-6 py-3">
+<div class="flex items-center gap-8">
+<h1 class="text-xl font-extrabold text-[#041627] dark:text-[#f7f9fb] tracking-tighter font-['Manrope']">RECRUITO</h1>
+<nav class="hidden md:flex gap-6">
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#041627] font-['Manrope'] font-bold tracking-tight text-sm" href="#">Jobs</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#041627] font-['Manrope'] font-bold tracking-tight text-sm" href="#">Candidates</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#041627] font-['Manrope'] font-bold tracking-tight text-sm" href="#">Interviews</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-[#041627] font-['Manrope'] font-bold tracking-tight text-sm" href="#">Analytics</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<input class="bg-surface-container border-none rounded-full px-4 py-1.5 text-xs focus:ring-2 focus:ring-secondary/40 w-48 transition-all" placeholder="Search talent..." type="text"/>
+</div>
+<button class="material-symbols-outlined text-slate-500 hover:bg-slate-100 p-2 rounded-full transition-colors">notifications</button>
+<button class="material-symbols-outlined text-slate-500 hover:bg-slate-100 p-2 rounded-full transition-colors">settings</button>
+<img alt="Recruiter Profile" class="w-8 h-8 rounded-full object-cover border-2 border-white shadow-sm" data-alt="professional portrait of a corporate recruiter with a friendly smile wearing a navy suit in a brightly lit modern office" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCk1EWcrdB2NUJW0XhjzZyKqowlCMttblgte4Onj7VMeq_6XFZseKIMakwwWdazE_RJ_0O_AZLj9W1-0fSIGepWrVz1aam3RGUGJ6hlLWst4kE0kgHJsPi2gH7RdSI_-0_KMVEEYxfSSTcMYSJaJj_Mo-rpOkbpV-R_jGbRK6O4Y4YGYD1yR80KoTBzJhpKoMCJTI7mGjeezbXpZNv2aY9poGn-_3T3t9HlrblSR0ggI27jO8LN-sa4dDGfHokfaKrZbNM1Zee3Z_E"/>
+</div>
+</header>
+<!-- Content Canvas -->
+<section class="p-10 max-w-6xl mx-auto w-full">
+<div class="flex justify-between items-end mb-12">
+<div>
+<span class="text-secondary font-bold text-xs tracking-[0.2em] uppercase mb-2 block">Intelligence Engine / Creation</span>
+<h2 class="font-headline text-5xl font-extrabold text-primary tracking-tight">Define Architecture</h2>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-2.5 rounded-md text-sm font-semibold border border-outline-variant text-on-surface-variant hover:bg-surface-container transition-colors">Save as Draft</button>
+<button class="px-8 py-2.5 rounded-md text-sm font-semibold ai-gradient text-white shadow-lg shadow-primary/20 hover:scale-[0.98] transition-all">Publish Posting</button>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-8">
+<!-- Main Form Column -->
+<div class="col-span-8 space-y-10">
+<!-- Title Input -->
+<div class="space-y-4">
+<label class="text-xs font-bold tracking-wider text-on-surface-variant uppercase">Position Identity</label>
+<input class="w-full text-3xl font-headline font-bold bg-transparent border-b-2 border-surface-container-highest focus:border-secondary outline-none py-2 transition-all placeholder:text-surface-dim" placeholder="e.g. Senior Principal Cognitive Architect" type="text"/>
+</div>
+<!-- Description Editor -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden">
+<div class="bg-surface-container-low px-6 py-3 flex items-center justify-between border-b border-surface-container">
+<span class="text-xs font-bold uppercase tracking-tight text-on-surface-variant">Description</span>
+<div class="flex gap-2">
+<button class="material-symbols-outlined text-lg p-1 hover:bg-surface-container rounded transition-colors">format_bold</button>
+<button class="material-symbols-outlined text-lg p-1 hover:bg-surface-container rounded transition-colors">format_italic</button>
+<button class="material-symbols-outlined text-lg p-1 hover:bg-surface-container rounded transition-colors">format_list_bulleted</button>
+<div class="w-px h-6 bg-surface-container mx-2"></div>
+<button class="material-symbols-outlined text-lg p-1 hover:bg-surface-container rounded transition-colors">link</button>
+</div>
+</div>
+<div class="p-8 min-h-[400px]">
+<p class="text-surface-dim italic">Draft the role vision here...</p>
+</div>
+</div>
+
+</div>
+<!-- Sidebar column: Requirements & AI -->
+<div class="col-span-4 space-y-8">
+
+<!-- Dynamic Requirements Input -->
+<div class="bg-white rounded-2xl p-6 shadow-sm border border-surface-container">
+<label class="text-xs font-bold tracking-wider text-on-surface-variant uppercase block mb-4">Mandatory Competencies</label>
+<div class="flex flex-wrap gap-2 mb-4">
+<div class="px-3 py-1.5 bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-bold rounded-md flex items-center gap-2">
+                                PYTHON
+                                <button class="material-symbols-outlined text-[14px]">close</button>
+</div>
+<div class="px-3 py-1.5 bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-bold rounded-md flex items-center gap-2">
+                                TENSORFLOW
+                                <button class="material-symbols-outlined text-[14px]">close</button>
+</div>
+<div class="px-3 py-1.5 bg-secondary-fixed text-on-secondary-fixed-variant text-[11px] font-bold rounded-md flex items-center gap-2">
+                                DATA VIZ
+                                <button class="material-symbols-outlined text-[14px]">close</button>
+</div>
+</div>
+<div class="relative">
+<input class="w-full bg-surface-container-low border-none rounded-lg px-4 py-2.5 text-xs focus:ring-2 focus:ring-secondary/20" placeholder="Add requirement..." type="text"/>
+<button class="absolute right-2 top-1.5 material-symbols-outlined text-secondary">add</button>
+</div>
+</div>
+<!-- Metadata Overview -->
+<div class="bg-surface-container-high rounded-2xl p-6 space-y-4">
+<div class="flex justify-between items-center text-xs">
+<span class="text-on-surface-variant font-medium">Estimated Match Score</span>
+<span class="text-tertiary-container font-bold">98% Optimal</span>
+</div>
+<div class="w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-tertiary-fixed-dim" style="width: 98%"></div>
+</div>
+<p class="text-[10px] text-on-surface-variant leading-tight">
+                            Posting includes all high-priority keywords for the current talent landscape in the Pacific Northwest.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+</body></html>
