@@ -21,7 +21,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
 API = "https://api.vercel.com"
-SKIP = {"node_modules", ".next", ".vercel", ".env.local", "tsconfig.tsbuildinfo", ".DS_Store", "next-env.d.ts"}
+SKIP = {"node_modules", ".next", ".vercel", ".env.local", "tsconfig.tsbuildinfo", ".DS_Store", "next-env.d.ts", "yarn.lock"}
 
 
 def token() -> str:

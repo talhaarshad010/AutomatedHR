@@ -237,8 +237,8 @@ export default function DocumentsPage() {
     <div className="space-y-6 animate-fade-in">
       {/* ── Page Header ──────────────────────────────────────────── */}
       <PageHeader
-        title="Document Verification"
-        description="Review and verify candidate-uploaded documents"
+        title="Documents"
+        description="Review and verify documents uploaded by new hires."
         icon={ShieldCheck}
       />
 

@@ -12,7 +12,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Response, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
@@ -24,6 +24,7 @@ from ..schemas.auth import CurrentUser
 from ..schemas.offer import OfferCreate
 from ..services import scoring_service
 from ..services.activity import log_activity
+from ..services.change_log import ChangeTracker
 from ..services.ats_common import (
     RESUME_BUCKET,
     ensure_application_access,
@@ -119,8 +120,8 @@ async def apply(
 
     log_activity(f"Applied to {job['title']} ({job['req_code']})", application_id=application["id"], actor=current_user)
     background_tasks.add_task(screen_application, application["id"])
-    notify_candidate(background_tasks, application["id"], f"Application received — {job['title']}",
-                     "Application received", f"Thank you for applying for {job['title']}. Our AI screening has started and our team will be in touch.")
+    notify_candidate(background_tasks, application["id"], "application_received", "Application received",
+                     f"Thank you for applying for {job['title']}. Our team will be in touch.")
     application.pop("resume_text", None)
     return application
 
@@ -199,6 +200,13 @@ async def list_applications(
     return {"items": rows[start:start + page_size], "total": len(rows), "page": page, "page_size": page_size}
 
 
+def _csv_safe(value: Any) -> Any:
+    """Stop spreadsheet apps treating user text as a formula (phone numbers stay intact)."""
+    if isinstance(value, str) and value[:1] in ("=", "@", "+", "-") and not value[1:2].isdigit():
+        return "'" + value
+    return value
+
+
 @router.get("/export.csv")
 async def export_csv(
     job_id: UUID | None = None,
@@ -206,19 +214,83 @@ async def export_csv(
     q: str | None = None,
     _user: CurrentUser = Depends(require_staff),
 ) -> StreamingResponse:
+    """Full candidate report: contact details, every score, each round, resume summary and answers."""
     rows = _ranked(job_id, stage, q)
+    sb = get_supabase_admin()
+    details: dict[str, dict[str, Any]] = {}
+    rounds: dict[str, dict[str, dict[str, Any]]] = {}
+    profiles: dict[str, dict[str, Any]] = {}
+    candidates: dict[str, dict[str, Any]] = {}
+    ids = [r["id"] for r in rows]
+    for start in range(0, len(ids), 200):
+        chunk = ids[start:start + 200]
+        for d in sb.table("application").select(
+            "id, candidate_id, score_breakdown, explanation, answers, resume_filename, rejection_reason, screening_status"
+        ).in_("id", chunk).execute().data:
+            details[d["id"]] = d
+        for r in sb.table("interview_round").select("application_id, round_type, status, score, passed, scheduled_at").in_(
+            "application_id", chunk).neq("status", "Cancelled").execute().data:
+            rounds.setdefault(r["application_id"], {})[r["round_type"]] = r
+    candidate_ids = list({d["candidate_id"] for d in details.values()})
+    for start in range(0, len(candidate_ids), 200):
+        for c in sb.table("candidate").select("id, cnic, user_id").in_("id", candidate_ids[start:start + 200]).execute().data:
+            candidates[c["id"]] = c
+    user_ids = [c["user_id"] for c in candidates.values() if c.get("user_id")]
+    for start in range(0, len(user_ids), 200):
+        for p in sb.table("profile").select("user_id, headline, location, links").in_("user_id", user_ids[start:start + 200]).execute().data:
+            profiles[p["user_id"]] = p
+
+    round_columns: list[str] = []
+    for label in ("HR", "Technical", "CEO"):
+        round_columns += [f"{label} Round Date", f"{label} Round Score (/10)", f"{label} Round Result"]
     buffer = io.StringIO()
     writer = csv.writer(buffer)
-    writer.writerow(["Rank", "Candidate", "Email", "Job", "Req", "Stage", "Match Score", "Interview Score",
-                     "Combined Score", "Matched Skills", "Missing Skills", "Applied At"])
+    writer.writerow([
+        "Rank", "Candidate", "Email", "Phone", "CNIC", "Location", "Headline", "LinkedIn", "GitHub",
+        "Job", "Req Code", "Department", "Job Location", "Stage", "Screening Status", "Applied At", "Last Updated",
+        "Match Score (%)", "Skills Score", "Experience Score", "Years Score", "Education Score",
+        "Interview Average (/10)", "Combined Score (%)", *round_columns,
+        "Knockout Failed", "Knockout Note", "Matched Skills", "Missing Skills", "All Resume Skills",
+        "Experience", "Education", "Certifications", "AI Explanation", "Rejection Reason", "Screening Answers", "Resume File",
+    ])
     for r in rows:
         job = r.get("job") or {}
-        writer.writerow([r["rank"], r["candidate_name"], r["candidate_email"], job.get("title"), job.get("req_code"),
-                         r["stage_label"], r["match_score"], r["interview_score"], r["combined_score"],
-                         "; ".join(r["matched_skills"]), "; ".join(r["missing_skills"]), r["applied_at"]])
-    buffer.seek(0)
-    return StreamingResponse(iter([buffer.getvalue()]), media_type="text/csv",
-                             headers={"Content-Disposition": 'attachment; filename="ranked_candidates.csv"'})
+        d = details.get(r["id"], {})
+        breakdown = d.get("score_breakdown") or {}
+        parsed = breakdown.get("candidate_profile") or {}
+        cand = candidates.get(d.get("candidate_id", ""), {})
+        prof = profiles.get(cand.get("user_id") or "", {})
+        links = prof.get("links") or {}
+        round_cells: list[Any] = []
+        for label in ("HR", "Technical", "CEO"):
+            rd = rounds.get(r["id"], {}).get(label)
+            result = "" if not rd or rd.get("passed") is None else ("Passed" if rd["passed"] else "Below threshold")
+            round_cells += [(rd or {}).get("scheduled_at", ""), (rd or {}).get("score", ""), result]
+        experience = "; ".join(
+            f"{e.get('designation') or 'Role'} at {e.get('company') or 'n/a'} ({e.get('start_date') or '?'} - {e.get('end_date') or '?'})"
+            for e in parsed.get("experience") or []
+        )
+        education = "; ".join(
+            " ".join(filter(None, [e.get("degree"), e.get("major"), e.get("college"), e.get("graduation_year")]))
+            for e in parsed.get("education") or []
+        )
+        writer.writerow([_csv_safe(v) for v in [
+            r["rank"], r["candidate_name"], r["candidate_email"], r["candidate_phone"], cand.get("cnic"),
+            prof.get("location"), prof.get("headline"), links.get("linkedin"), links.get("github"),
+            job.get("title"), job.get("req_code"), job.get("department"), job.get("location"),
+            r["stage_label"], r["screening_status"], r["applied_at"], r["updated_at"],
+            r["match_score"], (breakdown.get("skills") or {}).get("score"), (breakdown.get("experience_context") or {}).get("score"),
+            (breakdown.get("years_experience") or {}).get("score"), (breakdown.get("education") or {}).get("score"),
+            r["interview_score"], r["combined_score"], *round_cells,
+            "Yes" if r["knockout_failed"] else "No", r["knockout_reason"],
+            "; ".join(r["matched_skills"]), "; ".join(r["missing_skills"]), "; ".join(parsed.get("skills") or []),
+            experience, education, "; ".join(parsed.get("certifications") or []),
+            d.get("explanation"), d.get("rejection_reason"),
+            "; ".join(f"{k}: {v}" for k, v in (d.get("answers") or {}).items()), d.get("resume_filename"),
+        ]])
+    # BOM so Excel reads names and non-English text correctly
+    return StreamingResponse(iter(["\ufeff" + buffer.getvalue()]), media_type="text/csv; charset=utf-8",
+                             headers={"Content-Disposition": 'attachment; filename="candidates_report.csv"'})
 
 
 @router.get("/{application_id}")
@@ -282,6 +354,7 @@ async def update_status(
     application_id: UUID,
     payload: ApplicationStatusUpdate,
     background_tasks: BackgroundTasks,
+    response: Response,
     current_user: CurrentUser = Depends(require_recruiter),
 ) -> dict[str, Any]:
     """Manual stage changes (reject, shortlist back to screening, reopen)."""
@@ -294,15 +367,15 @@ async def update_status(
     update: dict[str, Any] = {"status": new_status}
     if new_status == "Rejected":
         update["rejection_reason"] = payload.reason
+    tracker = ChangeTracker(f"Moved candidate to {_STAGE_LABEL.get(new_status, new_status)}", current_user)
+    tracker.capture("application", application["id"])
     row = get_supabase_admin().table("application").update(update).eq("id", application["id"]).execute().data[0]
+    tracker.commit(response)
     log_activity(f"Moved to {_STAGE_LABEL.get(new_status, new_status)}", application_id=application["id"],
                  actor=current_user, details={"from": application["status"], "reason": payload.reason})
     if new_status == "Rejected":
-        title = get_job_or_404(application["job_id"])["title"]
-        notify_candidate(background_tasks, application["id"], f"Update on your application — {title}",
-                         "Application update",
-                         f"Thank you for your interest in the {title} role. After careful review we have decided not to move "
-                         f"forward at this time. We encourage you to apply for future openings.")
+        notify_candidate(background_tasks, application["id"], "application_rejected", "Application update",
+                         "Thank you for applying. The team has decided not to move forward at this time.")
     row.pop("resume_text", None)
     return row
 
@@ -324,6 +397,7 @@ async def rescore(
 async def override_score(
     application_id: UUID,
     payload: ScoreOverride,
+    response: Response,
     current_user: CurrentUser = Depends(require_recruiter),
 ) -> dict[str, Any]:
     """Human-in-the-loop correction; feeds the active-learning retrainer."""
@@ -333,13 +407,17 @@ async def override_score(
     sb = get_supabase_admin()
     original = float(application["match_score"])
     features = scoring_service.raw_features(application.get("score_breakdown") or {})
-    sb.table("score_override").insert({
+    tracker = ChangeTracker(f"Overrode match score to {payload.override_score:.0f}%", current_user)
+    tracker.capture("application", application["id"])
+    override_row = sb.table("score_override").insert({
         "application_id": application["id"], "reviewer_id": str(current_user.user_id),
         "original_score": original, "override_score": payload.override_score,
         "delta": round(payload.override_score - original, 2), "features": features, "reason": payload.reason,
-    }).execute()
+    }).execute().data[0]
+    tracker.add("score_override", override_row["id"], None)
     sb.table("application").update({"match_score": payload.override_score}).eq("id", application["id"]).execute()
     updated = recalculate(application["id"])
+    tracker.commit(response)
     log_activity(f"Match score overridden {original:.1f}% → {payload.override_score:.1f}%",
                  application_id=application["id"], actor=current_user, category="engine",
                  details={"reason": payload.reason})

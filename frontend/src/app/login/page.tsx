@@ -41,15 +41,14 @@ function LoginForm() {
   return (
     <div className="mx-auto max-w-md space-y-10 pt-4 md:pt-16">
       <div>
-        <p className="mb-2 font-headline text-xs font-bold uppercase tracking-widest text-secondary">Sign in</p>
-        <h2 className="font-headline text-3xl font-extrabold text-primary">Access your workspace</h2>
-        <p className="mt-2 text-sm text-on-surface-variant">Candidates, HR, managers and employees all sign in here.</p>
+        <h2 className="font-headline text-3xl font-extrabold text-primary">Sign In</h2>
+        <p className="mt-2 text-sm text-on-surface-variant">Use the email and password for your account.</p>
       </div>
       <form onSubmit={submit} className="space-y-5">
         <Field label="Email" htmlFor="email">
           <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="h-12" placeholder="you@company.com" />
         </Field>
-        <Field label="Secret Key" htmlFor="password">
+        <Field label="Password" htmlFor="password">
           <div className="relative">
             <Input id="password" type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required className="h-12 pr-12" placeholder="••••••••" />
             <button type="button" onClick={() => setShow((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-outline" aria-label={show ? "Hide password" : "Show password"}>
@@ -63,7 +62,7 @@ function LoginForm() {
       </form>
       <p className="text-sm text-on-surface-variant">
         Looking for a role?{" "}
-        <Link href="/register" className="font-bold text-secondary hover:underline">Create a candidate profile</Link>
+        <Link href="/register" className="font-bold text-secondary hover:underline">Create an account</Link>
       </p>
     </div>
   );
@@ -71,7 +70,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <AuthFrame headline="Welcome back to" accent="Talent Intelligence." blurb="Sign in to track applications, rank candidates, analyse interviews and manage your team — in one workspace.">
+    <AuthFrame headline="Welcome back to" accent="Recruito." blurb="Track applications, rank candidates, manage interviews and look after your team in one place.">
       <Suspense>
         <LoginForm />
       </Suspense>

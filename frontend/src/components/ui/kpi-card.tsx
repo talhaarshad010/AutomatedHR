@@ -23,14 +23,14 @@ interface KPICardProps {
 }
 
 const accentMap: Record<NonNullable<KPICardProps["color"]>, string> = {
-  primary: "border-primary",
-  secondary: "border-secondary",
-  purple: "border-secondary",
-  blue: "border-secondary-container",
-  teal: "border-on-tertiary-container",
-  emerald: "border-success",
-  orange: "border-warning",
-  rose: "border-error",
+  primary: "from-indigo-500 to-violet-600",
+  secondary: "from-sky-500 to-indigo-500",
+  purple: "from-violet-500 to-fuchsia-500",
+  blue: "from-sky-500 to-blue-600",
+  teal: "from-teal-500 to-cyan-500",
+  emerald: "from-emerald-500 to-teal-500",
+  orange: "from-amber-500 to-orange-500",
+  rose: "from-rose-500 to-pink-500",
 };
 
 /** Stat tile following the HR dashboard mockup: left accent rule, metadata label, oversized number. */
@@ -58,13 +58,17 @@ export function KPICard({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-xl bg-surface-container-lowest p-6 shadow-ambient border-l-4",
-        accentMap[color],
+        "relative overflow-hidden rounded-xl bg-surface-container-lowest p-6 shadow-ambient",
       )}
     >
+      <span className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", accentMap[color])} />
       <div className="flex items-start justify-between gap-3">
         <p className="meta-label mb-1">{title}</p>
-        {Icon && <Icon className="h-4 w-4 text-outline" />}
+        {Icon && (
+          <span className={cn("flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br text-white", accentMap[color])}>
+            <Icon className="h-4 w-4" />
+          </span>
+        )}
       </div>
       <div className="flex items-end justify-between gap-2">
         <span className="font-headline text-4xl font-extrabold tracking-tight text-primary">

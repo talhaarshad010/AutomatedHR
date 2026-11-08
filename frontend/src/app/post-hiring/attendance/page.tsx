@@ -22,6 +22,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { fetchAttendance, checkIn, checkOut, fetchDirectory, type Employee } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth";
+import { AttendanceManager } from "@/components/hr/attendance-manager";
 
 // Dummy employee ID for demonstration (Current user)
 
@@ -107,12 +108,14 @@ export default function AttendancePage() {
     }
   };
 
+  if (!isEmployee) return <AttendanceManager />;
+
   return (
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageHeader
-          title="Attendance Log"
-          description="View and manage daily attendance records"
+          title="My Attendance"
+          description="Check in, check out and see your attendance history."
           icon={Calendar}
         />
         
@@ -135,26 +138,6 @@ export default function AttendancePage() {
           </Button>
         </div>}
       </div>
-
-      <Card className="border-0 shadow-sm">
-        <CardContent className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search employee..."
-              className="pl-9"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="outline">
-              <Filter className="mr-2 h-4 w-4" /> Filter
-            </Button>
-            <Button variant="outline">
-              <Download className="mr-2 h-4 w-4" /> Export
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
 
       <Card className="border-0 shadow-sm">
         <CardContent className="p-0">

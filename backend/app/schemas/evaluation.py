@@ -105,3 +105,30 @@ class SkillGapAdvice(BaseModel):
     overview: str
     gaps: List[SkillGap]
     strengths_to_highlight: List[str]
+
+
+# ── Email drafting / document extraction ─────────────────────────
+
+class DraftedEmail(BaseModel):
+    subject: str
+    body: str
+
+
+class ExtractedProfile(BaseModel):
+    first_name: Optional[str] = None
+    last_name: Optional[str] = None
+    cnic: Optional[str] = None
+    date_of_birth: Optional[str] = None
+    gender: Optional[str] = None
+    marital_status: Optional[str] = None
+    nationality: Optional[str] = None
+    blood_group: Optional[str] = None
+    phone: Optional[str] = None
+    personal_email: Optional[str] = None
+    address: Optional[str] = None
+    city: Optional[str] = None
+    highest_qualification: Optional[str] = None
+    bank_name: Optional[str] = None
+    bank_account_title: Optional[str] = None
+    bank_account_number: Optional[str] = None
+    tax_number: Optional[str] = None

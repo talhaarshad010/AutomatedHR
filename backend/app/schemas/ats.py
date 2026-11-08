@@ -47,6 +47,26 @@ class RoundStatus(str, Enum):
     CANCELLED = "Cancelled"
 
 
+# ── Scoring weights ────────────────────────────────────────────────
+
+class ScoringWeights(BaseModel):
+    skills: float = Field(..., ge=0, le=1)
+    experience_context: float = Field(..., ge=0, le=1)
+    years: float = Field(..., ge=0, le=1)
+    education: float = Field(..., ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _not_all_zero(self) -> "ScoringWeights":
+        if self.skills + self.experience_context + self.years + self.education <= 0:
+            raise ValueError("At least one weight must be greater than zero.")
+        return self
+
+    def normalised(self) -> dict[str, float]:
+        raw = self.model_dump()
+        total = sum(raw.values())
+        return {k: round(v / total, 4) for k, v in raw.items()}
+
+
 # ── Profile ───────────────────────────────────────────────────────
 
 class ProfileUpdate(BaseModel):
@@ -81,6 +101,7 @@ class JobBase(BaseModel):
     min_years: int = Field(0, ge=0, le=50)
     degree: str | None = Field(None, pattern="^(High School|Bachelor|Master|PhD)$")
     custom_questions: list[CustomQuestion] = Field(default_factory=list)
+    scoring_weights: ScoringWeights | None = None
 
     @field_validator("skills", "requirements")
     @classmethod
@@ -117,6 +138,7 @@ class JobUpdate(BaseModel):
     min_years: int | None = Field(None, ge=0, le=50)
     degree: str | None = Field(None, pattern="^(High School|Bachelor|Master|PhD)$")
     custom_questions: list[CustomQuestion] | None = None
+    scoring_weights: ScoringWeights | None = None
 
 
 class JobDraftAnalysis(BaseModel):
@@ -178,26 +200,6 @@ class ManualRoundScore(BaseModel):
     notes: str | None = Field(None, max_length=4000)
 
 
-# ── Admin settings ────────────────────────────────────────────────
-
-class ScoringWeights(BaseModel):
-    skills: float = Field(..., ge=0, le=1)
-    experience_context: float = Field(..., ge=0, le=1)
-    years: float = Field(..., ge=0, le=1)
-    education: float = Field(..., ge=0, le=1)
-
-    @model_validator(mode="after")
-    def _not_all_zero(self) -> "ScoringWeights":
-        if self.skills + self.experience_context + self.years + self.education <= 0:
-            raise ValueError("At least one weight must be greater than zero.")
-        return self
-
-    def normalised(self) -> dict[str, float]:
-        raw = self.model_dump()
-        total = sum(raw.values())
-        return {k: round(v / total, 4) for k, v in raw.items()}
-
-
 class SettingsUpdate(BaseModel):
     weights: ScoringWeights | None = None
     resume_weight: float | None = Field(None, ge=0, le=1)
@@ -231,3 +233,106 @@ class CareerChatRequest(BaseModel):
 def as_jsonable(model: BaseModel) -> dict[str, Any]:
     """Dump a model with dates/UUIDs as strings (for Supabase inserts)."""
     return model.model_dump(mode="json", exclude_unset=True)
+
+
+# ── Employees ─────────────────────────────────────────────────────
+
+class EmployeeDetailsUpdate(BaseModel):
+    # Identity (stored on the candidate record)
+    first_name: str | None = Field(None, min_length=1, max_length=100)
+    last_name: str | None = Field(None, max_length=100)
+    email: str | None = Field(None, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
+    phone: str | None = Field(None, max_length=20)
+    cnic: str | None = Field(None, max_length=20)
+    # Employment
+    employee_id: str | None = Field(None, pattern=r"^[0-9]{1,10}$")
+    department: str | None = Field(None, min_length=1, max_length=100)
+    designation: str | None = Field(None, min_length=1, max_length=100)
+    joining_date: date | None = None
+    confirmation_date: date | None = None
+    employment_type: str | None = Field(None, pattern="^(Full-Time|Part-Time|Contract)$")
+    status: str | None = Field(None, pattern="^(Active|Probation|Terminated)$")
+    manager_name: str | None = Field(None, max_length=150)
+    work_location: str | None = Field(None, max_length=150)
+    # Personal
+    date_of_birth: date | None = None
+    gender: str | None = Field(None, max_length=20)
+    marital_status: str | None = Field(None, max_length=20)
+    nationality: str | None = Field(None, max_length=60)
+    blood_group: str | None = Field(None, max_length=5)
+    personal_email: str | None = Field(None, max_length=255)
+    address: str | None = None
+    city: str | None = Field(None, max_length=100)
+    highest_qualification: str | None = Field(None, max_length=150)
+    # Emergency contact
+    emergency_contact_name: str | None = Field(None, max_length=150)
+    emergency_contact_relation: str | None = Field(None, max_length=60)
+    emergency_contact_phone: str | None = Field(None, max_length=30)
+    # Pay
+    basic_salary: float | None = Field(None, ge=0)
+    allowances: float | None = Field(None, ge=0)
+    bank_name: str | None = Field(None, max_length=100)
+    bank_account_title: str | None = Field(None, max_length=150)
+    bank_account_number: str | None = Field(None, max_length=40)
+    tax_number: str | None = Field(None, max_length=40)
+    notes: str | None = None
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def _blank_to_none(cls, value: Any) -> Any:
+        return None if isinstance(value, str) and not value.strip() else value
+
+
+# ── Attendance marking ────────────────────────────────────────────
+
+class AttendanceMark(BaseModel):
+    employee_id: UUID
+    date: date
+    status: str | None = Field(None, pattern="^(Present|Absent|Late|Leave)$")  # None clears the day
+    check_in: str | None = Field(None, max_length=8)   # HH:MM, office time
+    check_out: str | None = Field(None, max_length=8)
+    notes: str | None = Field(None, max_length=500)
+
+
+class AttendanceMarkBatch(BaseModel):
+    records: list[AttendanceMark] = Field(..., min_length=1, max_length=5000)
+    label: str | None = Field(None, max_length=120)
+
+
+# ── Email centre ──────────────────────────────────────────────────
+
+class EmailTemplateUpdate(BaseModel):
+    subject: str | None = Field(None, min_length=1, max_length=255)
+    body: str | None = Field(None, min_length=1)
+    delivery_mode: str | None = Field(None, pattern="^(auto|draft|off)$")
+    use_ai: bool | None = None
+
+
+class EmailDraftCreate(BaseModel):
+    recipient_email: str = Field(..., max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
+    recipient_name: str | None = Field(None, max_length=200)
+    subject: str = Field(..., min_length=1, max_length=255)
+    body: str = Field(..., min_length=1)
+
+
+class EmailDraftUpdate(BaseModel):
+    recipient_email: str | None = Field(None, max_length=255, pattern=r"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$")
+    subject: str | None = Field(None, min_length=1, max_length=255)
+    body: str | None = Field(None, min_length=1)
+
+
+class AiEmailRequest(BaseModel):
+    employee_id: UUID
+    purpose: str = Field(..., min_length=3, max_length=500)
+
+
+# ── Payroll ───────────────────────────────────────────────────────
+
+class PayrollItemUpdate(BaseModel):
+    adjustment: float | None = None
+    notes: str | None = Field(None, max_length=500)
+
+
+class PayrollStatusUpdate(BaseModel):
+    status: str = Field(..., pattern="^(Draft|Submitted|Approved)$")
+    approved_by: str | None = Field(None, max_length=150)

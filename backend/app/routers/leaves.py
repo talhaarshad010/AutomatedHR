@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from ..core.auth import RoleChecker, get_current_user
 from ..core.roles import UserRole
@@ -26,6 +26,8 @@ from ..schemas.attendance import (
 )
 from ..schemas.auth import CurrentUser
 from ..services.ats_common import assert_employee_access, employee_id_for_user, is_staff
+from ..services.attendance_marks import fetch_range
+from ..services.change_log import ChangeTracker
 
 router = APIRouter(prefix="/post-hiring/leaves", tags=["Leaves"])
 
@@ -170,8 +172,8 @@ async def submit_leave_request(
 async def approve_or_reject_leave(
     leave_id: UUID,
     payload: LeaveActionRequest,
-    background_tasks: BackgroundTasks,
-    _current_user: CurrentUser = Depends(_allow_hr_or_manager),
+    response: Response,
+    current_user: CurrentUser = Depends(_allow_hr_or_manager),
 ) -> dict:
     """HR/Manager approves or rejects a leave request.
 
@@ -192,6 +194,9 @@ async def approve_or_reject_leave(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="This leave request has already been processed.",
         )
+
+    tracker = ChangeTracker(f"{payload.status.value} leave request", current_user)
+    tracker.capture("leave_request", leave_id)
 
     # Update status
     update_result = (
@@ -219,6 +224,7 @@ async def approve_or_reject_leave(
         balance = balance_result.data
 
         if balance:
+            tracker.add("leave_balance", balance["id"], balance)
             new_used = balance["used"] + days
             new_remaining = balance["remaining"] - days
             sb.table("leave_balance").update({
@@ -226,12 +232,13 @@ async def approve_or_reject_leave(
                 "remaining": max(new_remaining, 0),
             }).eq("id", balance["id"]).execute()
 
-        # Pre-fill attendance records in background
-        background_tasks.add_task(
-            _prefill_attendance_for_leave,
-            employee_id=leave_req["employee_id"],
-            start_date=date.fromisoformat(leave_req["start_date"]),
-            end_date=date.fromisoformat(leave_req["end_date"]),
-        )
+        # Pre-fill attendance, including in undo
+        leave_start = date.fromisoformat(leave_req["start_date"])
+        leave_end = date.fromisoformat(leave_req["end_date"])
+        before = {r["date"]: r for r in fetch_range(leave_start, leave_end, [leave_req["employee_id"]])}
+        _prefill_attendance_for_leave(employee_id=leave_req["employee_id"], start_date=leave_start, end_date=leave_end)
+        for row in fetch_range(leave_start, leave_end, [leave_req["employee_id"]]):
+            tracker.add("attendance", row["id"], before.get(row["date"]))
 
+    tracker.commit(response)
     return update_result.data[0]

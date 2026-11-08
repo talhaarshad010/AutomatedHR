@@ -165,7 +165,7 @@ export default function EmployeeProfilePage() {
         
         <div className="mt-6">
           <TabsContent value="overview" className="m-0 focus-visible:outline-none focus-visible:ring-0">
-            <OverviewTab profile={profile} />
+            <OverviewTab profile={profile} onSaved={loadProfile} />
           </TabsContent>
           
           <TabsContent value="documents" className="m-0 focus-visible:outline-none focus-visible:ring-0">

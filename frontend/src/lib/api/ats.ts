@@ -20,6 +20,13 @@ export interface CustomQuestion {
   required: boolean;
 }
 
+export interface JobWeights {
+  skills: number;
+  experience_context: number;
+  years: number;
+  education: number;
+}
+
 export interface Job {
   id: string;
   req_code: string;
@@ -36,6 +43,7 @@ export interface Job {
   min_years: number;
   degree: string | null;
   custom_questions: CustomQuestion[];
+  scoring_weights?: JobWeights | null;
   status: JobStatus;
   published_at: string | null;
   created_at: string;
@@ -435,7 +443,7 @@ export async function downloadRankedCsv(params: { job_id?: string; stage?: strin
   const url = URL.createObjectURL(data as Blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "ranked_candidates.csv";
+  a.download = "candidates_report.csv";
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -484,8 +492,9 @@ export async function extractResumeText(file: File): Promise<{ text: string; fil
   return data;
 }
 
-export async function refreshEngine(jobId: string) {
-  await apiClient.post(`/screening/jobs/${jobId}/rescore`);
+export async function refreshEngine(jobId?: string): Promise<{ count: number }> {
+  const { data } = await apiClient.post("/screening/rescore", null, { params: { job_id: jobId } });
+  return data;
 }
 
 export interface BatchResult {
@@ -510,11 +519,12 @@ export async function runBatchScreening(
   jdText: string,
   resumes: { id: string; filename: string; text: string }[],
   onMessage: (msg: BatchMessage) => void,
+  jobId?: string,
 ): Promise<WebSocket> {
   const token = await getAccessToken();
   const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1").replace(/^http/, "ws");
   const ws = new WebSocket(`${base}/screening/ws/batch`);
-  ws.onopen = () => ws.send(JSON.stringify({ token, jd_text: jdText, resumes }));
+  ws.onopen = () => ws.send(JSON.stringify({ token, jd_text: jdText, job_id: jobId, resumes }));
   ws.onmessage = (event) => onMessage(JSON.parse(event.data) as BatchMessage);
   ws.onerror = () => onMessage({ type: "error", message: "Connection to the screening engine failed." });
   return ws;
@@ -680,4 +690,241 @@ export async function addReviewFeedback(id: string, employee_feedback: string): 
 export async function acknowledgeReview(id: string): Promise<PerformanceReview> {
   const { data } = await apiClient.post(`/performance-reviews/${id}/acknowledge`);
   return data;
+}
+
+// ─── Downloads ──────────────────────────────────────────────────────
+
+/** Fetch an authenticated file and hand it to the browser. */
+export async function downloadFile(path: string, filename: string, params?: Record<string, string | undefined>) {
+  const { data } = await apiClient.get(path, { params, responseType: "blob" });
+  const url = URL.createObjectURL(data as Blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ─── Change history / undo ──────────────────────────────────────────
+
+export interface ChangeEntry {
+  id: string;
+  label: string;
+  actor_name: string | null;
+  undone_at: string | null;
+  undone_by: string | null;
+  created_at: string;
+}
+
+export async function listChanges(): Promise<ChangeEntry[]> {
+  const { data } = await apiClient.get("/changes");
+  return data;
+}
+
+export async function undoChange(id: string, force = false) {
+  const { data } = await apiClient.post(`/changes/${id}/undo`, null, { params: { force } });
+  return data as { id: string; label: string };
+}
+
+// ─── Employees ──────────────────────────────────────────────────────
+
+export interface AutofillSuggestion {
+  field: string;
+  label: string;
+  current: string | null;
+  suggested: string;
+}
+
+export async function updateEmployee(id: string, changes: Record<string, unknown>) {
+  const { data } = await apiClient.patch(`/post-hiring/employees/${id}`, changes);
+  return data;
+}
+
+export async function autofillEmployee(id: string): Promise<{ suggestions: AutofillSuggestion[]; sources: string[] }> {
+  const { data } = await apiClient.post(`/post-hiring/employees/${id}/autofill`);
+  return data;
+}
+
+// ─── Attendance (HR) ────────────────────────────────────────────────
+
+export type AttendanceStatusValue = "Present" | "Late" | "Absent" | "Leave";
+
+export interface GridEmployee {
+  id: string;
+  employee_id: string;
+  name: string;
+  department: string;
+  designation: string;
+  joining_date: string;
+  status: string;
+}
+
+export interface GridRecord {
+  id: string;
+  employee_id: string;
+  date: string;
+  status: AttendanceStatusValue;
+  check_in: string | null;
+  check_out: string | null;
+  notes: string | null;
+}
+
+export interface AttendanceMarkInput {
+  employee_id: string;
+  date: string;
+  status: AttendanceStatusValue | null;
+  check_in?: string | null;
+  check_out?: string | null;
+  notes?: string | null;
+}
+
+export async function getAttendanceGrid(start_date: string, end_date: string): Promise<{ employees: GridEmployee[]; records: GridRecord[] }> {
+  const { data } = await apiClient.get("/post-hiring/attendance/grid", { params: { start_date, end_date } });
+  return data;
+}
+
+export async function markAttendance(records: AttendanceMarkInput[], label?: string) {
+  const { data } = await apiClient.put("/post-hiring/attendance/mark", { records, label });
+  return data as { saved: number; cleared: number };
+}
+
+export async function importAttendance(file: File): Promise<{ imported: number; errors: { line: number; error: string }[] }> {
+  const form = new FormData();
+  form.append("file", file);
+  const { data } = await apiClient.post("/post-hiring/attendance/import", form, { headers: { "Content-Type": "multipart/form-data" } });
+  return data;
+}
+
+// ─── Email centre ───────────────────────────────────────────────────
+
+export interface EmailTemplate {
+  key: string;
+  name: string;
+  description: string;
+  subject: string;
+  body: string;
+  delivery_mode: "auto" | "draft" | "off";
+  use_ai: boolean;
+}
+
+export interface OutboxEmail {
+  id: string;
+  template_key: string | null;
+  recipient_email: string;
+  recipient_name: string | null;
+  subject: string;
+  body: string;
+  status: "Draft" | "Sent" | "Undelivered" | "Failed" | "Discarded";
+  ai_generated: boolean;
+  error: string | null;
+  sent_at: string | null;
+  created_at: string;
+}
+
+export async function emailStatus(): Promise<{ smtp_configured: boolean; ai_configured: boolean }> {
+  const { data } = await apiClient.get("/emails/status");
+  return data;
+}
+
+export async function listEmailTemplates(): Promise<EmailTemplate[]> {
+  const { data } = await apiClient.get("/emails/templates");
+  return data;
+}
+
+export async function updateEmailTemplate(key: string, changes: Partial<EmailTemplate>) {
+  const { data } = await apiClient.patch(`/emails/templates/${key}`, changes);
+  return data as EmailTemplate;
+}
+
+export async function listOutbox(status: string): Promise<OutboxEmail[]> {
+  const { data } = await apiClient.get("/emails/outbox", { params: { status } });
+  return data;
+}
+
+export async function createEmailDraft(input: { recipient_email: string; recipient_name?: string; subject: string; body: string }) {
+  const { data } = await apiClient.post("/emails/outbox", input);
+  return data as OutboxEmail;
+}
+
+export async function updateEmailDraft(id: string, changes: Partial<Pick<OutboxEmail, "recipient_email" | "subject" | "body">>) {
+  const { data } = await apiClient.patch(`/emails/outbox/${id}`, changes);
+  return data as OutboxEmail;
+}
+
+export async function sendEmailDraft(id: string) {
+  const { data } = await apiClient.post(`/emails/outbox/${id}/send`);
+  return data as OutboxEmail;
+}
+
+export async function discardEmailDraft(id: string) {
+  await apiClient.post(`/emails/outbox/${id}/discard`);
+}
+
+export async function aiDraftEmail(employee_id: string, purpose: string) {
+  const { data } = await apiClient.post("/emails/ai-draft", { employee_id, purpose });
+  return data as OutboxEmail;
+}
+
+// ─── Payroll ────────────────────────────────────────────────────────
+
+export interface PayrollRun {
+  id: string;
+  period: string;
+  status: "Draft" | "Submitted" | "Approved";
+  working_days: number;
+  ai_summary: string | null;
+  prepared_by: string | null;
+  approved_by: string | null;
+  approved_at: string | null;
+}
+
+export interface PayrollItem {
+  id: string;
+  employee_code: string;
+  employee_name: string;
+  department: string | null;
+  designation: string | null;
+  bank_account: string | null;
+  basic_salary: number;
+  allowances: number;
+  payable_days: number;
+  present_days: number;
+  late_days: number;
+  leave_days: number;
+  absent_days: number;
+  unmarked_days: number;
+  deductions: number;
+  adjustment: number;
+  net_pay: number;
+  notes: string | null;
+  flags: string[];
+}
+
+export interface PayrollDetail {
+  run: PayrollRun;
+  items: PayrollItem[];
+  totals: { headcount: number; gross: number; deductions: number; adjustments: number; net: number };
+}
+
+export async function getPayroll(month: string): Promise<PayrollDetail> {
+  const { data } = await apiClient.get(`/payroll/${month}`);
+  return data;
+}
+
+export async function generatePayroll(month: string): Promise<PayrollDetail> {
+  const { data } = await apiClient.post("/payroll/generate", null, { params: { month } });
+  return data;
+}
+
+export async function updatePayrollItem(id: string, changes: { adjustment?: number; notes?: string }) {
+  const { data } = await apiClient.patch(`/payroll/items/${id}`, changes);
+  return data as PayrollItem;
+}
+
+export async function setPayrollStatus(month: string, status: PayrollRun["status"], approved_by?: string) {
+  await apiClient.post(`/payroll/${month}/status`, { status, approved_by });
+}
+
+export async function payrollAiSummary(month: string) {
+  await apiClient.post(`/payroll/${month}/ai-summary`);
 }

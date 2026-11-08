@@ -91,6 +91,12 @@ async def get_current_user(
             detail="Token has expired. Please re-authenticate.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    except jwt.PyJWKClientConnectionError:
+        # Couldn't reach Supabase for the signing keys: not the user's fault, so don't sign them out
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Could not verify your session right now. Please try again.",
+        )
     except (jwt.InvalidTokenError, jwt.PyJWKClientError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

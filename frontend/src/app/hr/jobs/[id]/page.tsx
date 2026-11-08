@@ -25,7 +25,7 @@ export default function JobDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/hr/jobs" className="inline-flex items-center gap-1 text-sm font-semibold text-on-surface-variant hover:text-primary">
-          <Icon name="arrow_back" className="text-[18px]" /> Job Postings
+          <Icon name="arrow_back" className="text-[18px]" /> Jobs
         </Link>
         <StatusBadge status={job.status} />
       </div>

@@ -5,22 +5,22 @@
 /* shadcn/ui tokens mapped onto the Cognitive Architect palette (UI/DESIGN.md) */
 @layer base {
   :root {
-    --background: 210 33.3% 97.6%;
-    --foreground: 204 9.1% 10.8%;
+    --background: 230 42.9% 97.3%;
+    --foreground: 222 47.4% 11.2%;
     --card: 0 0.0% 100.0%;
-    --card-foreground: 204 9.1% 10.8%;
+    --card-foreground: 222 47.4% 11.2%;
     --popover: 0 0.0% 100.0%;
-    --popover-foreground: 204 9.1% 10.8%;
-    --muted: 210 18.2% 95.7%;
-    --muted-foreground: 218 5.6% 28.2%;
-    --accent: 210 8.7% 91.0%;
-    --accent-foreground: 204 9.1% 10.8%;
-    --destructive: 0 75.5% 41.6%;
+    --popover-foreground: 222 47.4% 11.2%;
+    --muted: 224 47.8% 95.5%;
+    --muted-foreground: 215 19.3% 34.5%;
+    --accent: 220 34.9% 91.6%;
+    --accent-foreground: 222 47.4% 11.2%;
+    --destructive: 0 72.2% 50.6%;
     --destructive-foreground: 0 0% 100%;
     /* "Ghost border": outline-variant, used sparingly at low opacity */
-    --border: 227 8.3% 78.6%;
-    --input: 204 8.8% 88.8%;
-    --ring: 199 100.0% 28.6%;
+    --border: 213 26.8% 83.9%;
+    --input: 219 36.2% 90.8%;
+    --ring: 243 75.4% 58.6%;
     --radius: 0.75rem;
   }
 
@@ -29,7 +29,9 @@
   }
 
   body {
-    @apply bg-surface text-on-surface font-body antialiased;
+    @apply text-on-surface font-body antialiased;
+    background: radial-gradient(1200px 500px at 85% -10%, #e0e7ff 0%, transparent 60%), #f5f6fb;
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4 {
@@ -94,9 +96,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c4c6cd;
+  background: #cbd5e1;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #74777d;
+  background: #94a3b8;
 }

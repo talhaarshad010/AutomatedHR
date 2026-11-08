@@ -16,7 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from ..core.auth import get_current_user
 from ..core.supabase_client import get_supabase_admin
 from ..schemas.auth import CurrentUser
-from ..services.ats_common import assert_employee_access, employee_id_for_user, is_staff
+from ..services.ats_common import assert_employee_access, employee_id_for_user, is_staff, redact_pay
 
 router = APIRouter(prefix="/post-hiring/profile", tags=["Profile"])
 
@@ -97,6 +97,7 @@ async def get_employee_profile(
     if not employee:
         raise HTTPException(status_code=404, detail="Employee not found.")
 
+    redact_pay(employee, current_user)
     return {
         "employee": employee,
         "candidate": employee.get("candidate"),

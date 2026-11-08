@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, Response
 
 from ..core.auth import get_current_hr_admin, require_staff
 from ..core.config import settings
@@ -14,6 +14,7 @@ from ..schemas.ats import SettingsUpdate
 from ..schemas.auth import CurrentUser
 from ..services import gemini, scoring_service
 from ..services.activity import log_activity
+from ..services.change_log import ChangeTracker
 from ..services.system_settings import get_settings, update_settings
 
 router = APIRouter(prefix="/admin", tags=["Admin & Model Settings"])
@@ -25,14 +26,17 @@ async def read_settings(_user: CurrentUser = Depends(require_staff)) -> dict[str
 
 
 @router.put("/settings")
-async def write_settings(payload: SettingsUpdate, current_user: CurrentUser = Depends(get_current_hr_admin)) -> dict[str, Any]:
+async def write_settings(payload: SettingsUpdate, response: Response, current_user: CurrentUser = Depends(get_current_hr_admin)) -> dict[str, Any]:
     changes = payload.model_dump(exclude_unset=True)
     if payload.weights is not None:
         changes["weights"] = payload.weights.normalised()
     if not changes:
         return get_settings(force=True)
+    tracker = ChangeTracker("Changed scoring settings", current_user)
+    tracker.capture("system_settings", 1)
     result = update_settings(changes, str(current_user.user_id))
-    log_activity("Model configuration published", actor=current_user, category="settings", details=changes)
+    tracker.commit(response)
+    log_activity("Scoring settings updated", actor=current_user, category="settings", details=changes)
     return result
 
 

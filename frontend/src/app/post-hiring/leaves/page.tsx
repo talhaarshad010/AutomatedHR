@@ -230,8 +230,8 @@ export default function LeavesPage() {
   return (
     <div className="space-y-6 animate-fade-in max-w-6xl mx-auto">
       <PageHeader
-        title="Leave Management"
-        description="Request time off and manage employee leave requests"
+        title={isEmployee ? "My Leaves" : "Leave Requests"}
+        description={isEmployee ? "Request time off and see your balances." : "Approve or reject employee leave requests."}
         icon={Plane}
       />
 

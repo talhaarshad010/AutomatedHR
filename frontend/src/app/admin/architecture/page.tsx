@@ -42,7 +42,6 @@ export default function ArchitecturePage() {
   return (
     <div className="space-y-10">
       <header>
-        <p className="meta-label text-secondary">Cognitive Architect</p>
         <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary">System Architecture</h1>
         <p className="mt-2 max-w-2xl text-on-surface-variant">From vector embeddings to the multi-stage interview engine and post-hiring operations — one FastAPI backend, one Supabase database, one Next.js workspace.</p>
       </header>

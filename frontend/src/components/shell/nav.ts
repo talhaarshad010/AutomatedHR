@@ -22,6 +22,8 @@ const HR_NAV: NavSection[] = [
       { label: "Interviews", href: "/hr/interviews", icon: "calendar_today" },
       { label: "Bulk Screening", href: "/hr/screening", icon: "upload_file" },
       { label: "Analytics", href: "/hr/analytics", icon: "analytics" },
+      { label: "Emails", href: "/hr/emails", icon: "mail" },
+      { label: "Change History", href: "/hr/history", icon: "history" },
     ],
   },
   {
@@ -34,16 +36,10 @@ const HR_NAV: NavSection[] = [
       { label: "Employees", href: "/post-hiring/employees", icon: "badge" },
       { label: "Probation", href: "/post-hiring/probation", icon: "hourglass_top" },
       { label: "Attendance", href: "/post-hiring/attendance", icon: "schedule" },
+      { label: "Payroll", href: "/post-hiring/payroll", icon: "payments" },
       { label: "Leaves", href: "/post-hiring/leaves", icon: "beach_access" },
       { label: "Performance", href: "/post-hiring/performance", icon: "trending_up" },
       { label: "Notifications", href: "/post-hiring/notifications", icon: "notifications" },
-    ],
-  },
-  {
-    title: "Intelligence",
-    items: [
-      { label: "Model Settings", href: "/admin/settings", icon: "psychology" },
-      { label: "Architecture", href: "/admin/architecture", icon: "account_tree" },
     ],
   },
 ];

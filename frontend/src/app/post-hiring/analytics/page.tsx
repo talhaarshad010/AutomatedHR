@@ -74,8 +74,8 @@ export default function AnalyticsPage() {
     return (
       <div className="space-y-6">
         <PageHeader
-          title="HR Analytics"
-          description="Insights and metrics across recruitment and operations"
+          title="Workforce Analytics"
+          description="Hiring conversion, attendance and employee numbers."
           icon={BarChart3}
         />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -92,8 +92,8 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6 animate-fade-in pb-10">
       <PageHeader
-        title="HR Analytics"
-        description="Comprehensive insights across recruitment, attendance, and employee operations"
+        title="Workforce Analytics"
+        description="Hiring conversion, attendance and employee numbers."
         icon={BarChart3}
       />
 
