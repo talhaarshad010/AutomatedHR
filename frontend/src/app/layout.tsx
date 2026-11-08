@@ -4,7 +4,7 @@ import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Recruito — Talent Intelligence",
+  title: "Recruito | Hiring and HR Platform",
   description:
     "AI-powered talent acquisition and post-hiring management: resume screening, interview analysis, offers, onboarding and HR operations.",
 };

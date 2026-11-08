@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 from fastapi.concurrency import run_in_threadpool
 
 from ..core.auth import get_current_user, require_candidate, require_recruiter, require_staff
@@ -20,6 +20,8 @@ from ..schemas.auth import CurrentUser
 from ..services import scoring_service
 from ..services.activity import log_activity
 from ..services.ats_common import get_candidate_for_user, get_job_or_404, get_profile, is_staff
+from ..services.change_log import ChangeTracker
+from ..services.screening import queue_rescore, rescore_applications
 
 logger = logging.getLogger(__name__)
 
@@ -155,6 +157,8 @@ async def get_job(job_id: UUID, current_user: CurrentUser = Depends(get_current_
 def create_job(payload: JobCreate, current_user: CurrentUser = Depends(require_recruiter)) -> dict[str, Any]:
     data = as_jsonable(payload)
     data.pop("publish", None)
+    if payload.scoring_weights:
+        data["scoring_weights"] = payload.scoring_weights.normalised()
     data["created_by"] = str(current_user.user_id)
     job = get_supabase_admin().table("job_posting").insert(data).execute().data[0]
     if payload.publish:
@@ -165,35 +169,56 @@ def create_job(payload: JobCreate, current_user: CurrentUser = Depends(require_r
 
 
 @router.patch("/{job_id}")
-def update_job(job_id: UUID, payload: JobUpdate, current_user: CurrentUser = Depends(require_recruiter)) -> dict[str, Any]:
+def update_job(
+    job_id: UUID,
+    payload: JobUpdate,
+    response: Response,
+    background_tasks: BackgroundTasks,
+    current_user: CurrentUser = Depends(require_recruiter),
+) -> dict[str, Any]:
     job = get_job_or_404(str(job_id))
     changes = as_jsonable(payload)
     if not changes:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "No fields provided to update.")
+    if payload.scoring_weights:
+        changes["scoring_weights"] = payload.scoring_weights.normalised()
     merged = {**job, **changes}
     if merged.get("salary_min") is not None and merged.get("salary_max") is not None and merged["salary_max"] < merged["salary_min"]:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "salary_max must be greater than or equal to salary_min.")
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Maximum salary must be at least the minimum salary.")
+    tracker = ChangeTracker(f"Edited job {job['req_code']}: {job['title']}", current_user)
+    tracker.capture("job_posting", job["id"])
     updated = get_supabase_admin().table("job_posting").update(changes).eq("id", job["id"]).execute().data[0]
     if updated["status"] == JobStatus.PUBLISHED.value:
         updated = _publish(updated)  # keep the cached parse in sync with edits
+    tracker.commit(response)
+    if "scoring_weights" in changes and changes["scoring_weights"] != job.get("scoring_weights"):
+        ids = queue_rescore(job["id"])
+        if ids:
+            background_tasks.add_task(rescore_applications, job["id"], ids)
     return updated
 
 
 @router.post("/{job_id}/publish")
-def publish_job(job_id: UUID, current_user: CurrentUser = Depends(require_recruiter)) -> dict[str, Any]:
+def publish_job(job_id: UUID, response: Response, current_user: CurrentUser = Depends(require_recruiter)) -> dict[str, Any]:
     job = get_job_or_404(str(job_id))
     if not job["title"] or not (job["description"] or job["skills"]):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "Add a description or skills before publishing.")
+    tracker = ChangeTracker(f"Published job {job['req_code']}: {job['title']}", current_user)
+    tracker.capture("job_posting", job["id"])
     published = _publish(job)
+    tracker.commit(response)
     log_activity(f"Job {job['req_code']} '{job['title']}' published", actor=current_user, category="jobs",
                  details={"job_id": job["id"]})
     return published
 
 
 @router.post("/{job_id}/close")
-async def close_job(job_id: UUID, current_user: CurrentUser = Depends(require_recruiter)) -> dict[str, Any]:
+async def close_job(job_id: UUID, response: Response, current_user: CurrentUser = Depends(require_recruiter)) -> dict[str, Any]:
     job = get_job_or_404(str(job_id))
+    tracker = ChangeTracker(f"Closed job {job['req_code']}: {job['title']}", current_user)
+    tracker.capture("job_posting", job["id"])
     result = get_supabase_admin().table("job_posting").update({"status": JobStatus.CLOSED.value}).eq("id", job["id"]).execute()
+    tracker.commit(response)
     log_activity(f"Job {job['req_code']} '{job['title']}' closed", actor=current_user, category="jobs",
                  details={"job_id": job["id"]})
     return result.data[0]

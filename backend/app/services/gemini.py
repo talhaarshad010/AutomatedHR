@@ -17,6 +17,8 @@ from typing import Any
 from ..core.config import settings
 from ..schemas.evaluation import (
     BehavioralEvaluationResponse,
+    DraftedEmail,
+    ExtractedProfile,
     RewriteResponse,
     SkillGapAdvice,
     TechnicalEvaluationResponse,
@@ -25,6 +27,9 @@ from .prompts import (
     SYSTEM_PROMPT_BEHAVIORAL,
     SYSTEM_PROMPT_CAREER_CHAT,
     SYSTEM_PROMPT_CAREER_REWRITE,
+    SYSTEM_PROMPT_EXTRACT_PROFILE,
+    SYSTEM_PROMPT_HR_EMAIL,
+    SYSTEM_PROMPT_PAYROLL_SUMMARY,
     SYSTEM_PROMPT_SKILL_GAPS,
     SYSTEM_PROMPT_TECHNICAL,
 )
@@ -158,3 +163,53 @@ def career_chat(resume_text: str, history: list[dict[str, str]], message: str) -
     except Exception as exc:  # noqa: BLE001
         logger.exception("Gemini chat failed")
         raise GeminiUnavailable(f"Career coach is unavailable: {exc}") from exc
+
+
+# ── HR automation ────────────────────────────────────────────────
+
+def compose_email(purpose: str, facts: dict[str, Any], base_subject: str = "", base_body: str = "") -> dict[str, Any]:
+    """Draft a personalised HR email; ``base_*`` give the company's template wording."""
+    user_prompt = (
+        f"Purpose: {purpose}\nFacts: {json.dumps(facts, default=str)}\n"
+        f"Template subject: {base_subject}\nTemplate wording to personalise:\n{base_body}"
+    )
+    return _generate_json(SYSTEM_PROMPT_HR_EMAIL, user_prompt, DraftedEmail, temperature=0.5)
+
+
+def extract_profile(files: list[tuple[bytes, str]], text: str) -> dict[str, Any]:
+    """Read employee details from documents (bytes + mime type) and resume text."""
+    client = _client()
+    if client is None:
+        raise GeminiUnavailable("GEMINI_API_KEY is not configured.")
+    from google.genai import types
+
+    parts = [types.Part.from_bytes(data=data, mime_type=mime) for data, mime in files]
+    parts.append(types.Part(text=f"Resume / extra text:\n{text[:12000]}\n\nExtract the employee details."))
+    config = types.GenerateContentConfig(
+        system_instruction=SYSTEM_PROMPT_EXTRACT_PROFILE,
+        response_mime_type="application/json",
+        response_schema=ExtractedProfile,
+        temperature=0.0,
+    )
+    try:
+        response = _with_retries(lambda model: client.models.generate_content(model=model, contents=parts, config=config))
+        return json.loads(response.text)
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Gemini extraction failed")
+        raise GeminiUnavailable(f"Could not read the documents: {exc}") from exc
+
+
+def payroll_summary(facts: dict[str, Any]) -> str:
+    client = _client()
+    if client is None:
+        raise GeminiUnavailable("GEMINI_API_KEY is not configured.")
+    from google.genai import types
+
+    config = types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT_PAYROLL_SUMMARY, temperature=0.2)
+    try:
+        response = _with_retries(lambda model: client.models.generate_content(
+            model=model, contents=json.dumps(facts, default=str), config=config))
+        return (response.text or "").strip()
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("Gemini payroll summary failed")
+        raise GeminiUnavailable(f"Could not summarise payroll: {exc}") from exc

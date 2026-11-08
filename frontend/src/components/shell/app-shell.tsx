@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Icon } from "@/components/icon";
-import { listNotifications } from "@/lib/api/ats";
+import { listNotifications, undoChange } from "@/lib/api/ats";
 import { ROLE_LABEL, isStaff, useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { navForRole, type NavItem } from "./nav";
@@ -34,6 +35,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return () => clearInterval(t);
   }, [me, pathname]);
 
+  // Offer Undo after any change the server recorded (staff only)
+  useEffect(() => {
+    if (!isStaff(me?.role)) return;
+    const onUndoable = (event: Event) => {
+      const { id, label } = (event as CustomEvent<{ id: string; label?: string }>).detail;
+      toast(label || "Change saved", {
+        duration: 10000,
+        action: {
+          label: "Undo",
+          onClick: () =>
+            undoChange(id)
+              .then(() => {
+                toast.success("Change undone");
+                setTimeout(() => window.location.reload(), 600);
+              })
+              .catch((err: Error) => toast.error(err.message)),
+        },
+      });
+    };
+    window.addEventListener("recruito:undoable", onUndoable);
+    return () => window.removeEventListener("recruito:undoable", onUndoable);
+  }, [me?.role]);
+
   if (!me) return null;
   const sections = navForRole(me.role);
   const name = me.full_name || me.email;
@@ -52,18 +76,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   };
 
   const sidebar = (
-    <aside className="flex h-full w-64 flex-col bg-surface-container-low p-4 font-headline text-sm font-medium tracking-wide">
-      <Link href={staff ? "/hr" : me.role === "candidate" ? "/candidate" : "/employee"} className="mb-8 flex items-center gap-2 px-2 text-xl font-bold tracking-tighter text-primary">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
+    <aside className="flex h-full w-64 flex-col bg-sidebar-gradient p-4 font-headline text-sm font-medium tracking-wide text-indigo-100">
+      <Link href={staff ? "/hr" : me.role === "candidate" ? "/candidate" : "/employee"} className="mb-8 flex items-center gap-2 px-2 text-xl font-bold tracking-tighter text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cta-gradient">
           <Icon name="psychology" filled className="text-[18px] text-white" />
         </span>
         RECRUITO
       </Link>
 
-      <nav className="flex-1 space-y-6 overflow-y-auto pr-1">
+      <nav className="flex-1 space-y-6 overflow-y-auto pr-1 [scrollbar-color:rgba(255,255,255,0.25)_transparent]">
         {sections.map((section, i) => (
           <div key={i} className="space-y-1">
-            {section.title && <p className="meta-label px-4 pb-1 pt-2 text-outline">{section.title}</p>}
+            {section.title && <p className="px-4 pb-1 pt-2 text-[11px] font-bold uppercase tracking-[0.08em] text-indigo-300">{section.title}</p>}
             {section.items.map((item) => {
               const active = isActive(pathname, item);
               return (
@@ -74,8 +98,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "flex items-center gap-3 rounded-lg px-4 py-2.5 transition-all duration-200 hover:translate-x-1",
                     active
-                      ? "bg-surface-container-lowest text-secondary shadow-sm"
-                      : "text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface",
+                      ? "bg-white/15 text-white shadow-sm ring-1 ring-white/10"
+                      : "text-indigo-200 hover:bg-white/10 hover:text-white",
                   )}
                 >
                   <Icon name={item.icon} filled={active} className="text-[20px]" />
@@ -88,17 +112,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       <div className="mt-4 space-y-1">
-        {staff && (
-          <Link
-            href="/hr/jobs/new"
-            className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg bg-cta-gradient px-4 py-3 font-bold text-white transition active:scale-95"
-          >
-            <Icon name="add" className="text-[18px]" /> New Requisition
-          </Link>
-        )}
         <button
           onClick={logout}
-          className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-on-surface-variant transition hover:bg-surface-container-high hover:text-on-surface"
+          className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-indigo-200 transition hover:bg-white/10 hover:text-white"
         >
           <Icon name="logout" className="text-[20px]" /> Logout
         </button>
@@ -118,7 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
 
       <div className="lg:ml-64">
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 bg-surface/80 px-4 shadow-sm shadow-surface-dim/40 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 bg-white/80 px-4 shadow-sm shadow-indigo-100 backdrop-blur-md sm:px-8">
           <div className="flex flex-1 items-center gap-3">
             <button className="rounded-full p-2 text-on-surface-variant hover:bg-surface-container-high lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
               <Icon name="menu" />
@@ -129,11 +145,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={staff ? "Search candidates or jobs…" : "Search jobs…"}
-                className="w-full rounded-full bg-surface-container-highest py-2 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-secondary/40"
+                className="w-full rounded-full bg-surface-container-low py-2 pl-10 pr-4 text-sm outline-none focus:ring-2 focus:ring-secondary/40"
               />
             </form>
           </div>
           <div className="flex items-center gap-3 sm:gap-6">
+            {staff && (
+              <Link href="/admin/settings" className="rounded-full p-2 text-on-surface-variant transition hover:bg-surface-container-high" aria-label="Settings">
+                <Icon name="settings" />
+              </Link>
+            )}
             <Link
               href={staff ? "/post-hiring/notifications" : me.role === "employee" ? "/employee/notifications" : "/candidate/notifications"}
               className="relative rounded-full p-2 text-on-surface-variant transition hover:bg-surface-container-high"
@@ -147,7 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="font-headline text-sm font-bold text-primary">{name}</p>
                 <p className="text-[10px] font-semibold uppercase tracking-widest text-on-surface-variant">{ROLE_LABEL[me.role]}</p>
               </div>
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary-container font-headline text-sm font-bold text-on-secondary-container">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-cta-gradient font-headline text-sm font-bold text-white">
                 {initials(name)}
               </span>
             </div>

@@ -45,6 +45,7 @@ import { fetchDirectory } from "@/lib/api/endpoints";
 import { getLogs } from "@/lib/api/ats";
 import { timeAgo } from "@/lib/format";
 import Link from "next/link";
+import { PageHeader } from "@/components/ui/page-header";
 
 // ── Mock data for demo (replaced by API when backend is running) ────
 const DEMO_KPIS: DashboardKPIs = {
@@ -94,7 +95,7 @@ const quickActions = [
 ];
 
 // ── Pie chart colors ────────────────────────────────────────────────
-const PIE_COLORS = ["#041627", "#006492", "#29a195", "#58bcfd", "#8192a7"];
+const PIE_COLORS = ["#1e1b4b", "#4f46e5", "#0d9488", "#a5b4fc", "#94a3b8"];
 
 export default function PostHiringDashboard() {
   const [kpis, setKpis] = useState<DashboardKPIs>(DEMO_KPIS);
@@ -141,16 +142,17 @@ export default function PostHiringDashboard() {
 
   // Transform funnel data for the bar chart
   const funnelChartData = [
-    { stage: "Applicants", count: funnel.total_applicants, fill: "#041627" },
-    { stage: "Shortlisted", count: funnel.shortlisted, fill: "#1a2b3c" },
-    { stage: "Interviewed", count: funnel.interviewed, fill: "#006492" },
-    { stage: "Offers Sent", count: funnel.offers_sent, fill: "#58bcfd" },
-    { stage: "Accepted", count: funnel.offers_accepted, fill: "#29a195" },
-    { stage: "Hired", count: funnel.hired, fill: "#6bd8cb" },
+    { stage: "Applicants", count: funnel.total_applicants, fill: "#1e1b4b" },
+    { stage: "Shortlisted", count: funnel.shortlisted, fill: "#312e81" },
+    { stage: "Interviewed", count: funnel.interviewed, fill: "#4f46e5" },
+    { stage: "Offers Sent", count: funnel.offers_sent, fill: "#a5b4fc" },
+    { stage: "Accepted", count: funnel.offers_accepted, fill: "#0d9488" },
+    { stage: "Hired", count: funnel.hired, fill: "#5eead4" },
   ];
 
   return (
     <div className="space-y-8 animate-fade-in">
+      <PageHeader title="Post-Hiring Overview" description="Employees, offers, onboarding and leave at a glance." />
       {/* ── KPI Cards ──────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <KPICard

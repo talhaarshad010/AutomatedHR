@@ -8,15 +8,13 @@ Interview pipeline rules: HR → Technical → CEO → Finalist.
 
 from __future__ import annotations
 
-import html
 import logging
 from typing import Any
 
 from fastapi import BackgroundTasks, HTTPException, status
 
-from ..core.config import settings
 from ..core.supabase_client import get_supabase_admin
-from .email_service import send_notification_email
+from . import email_center
 from .system_settings import get_settings
 
 logger = logging.getLogger(__name__)
@@ -89,6 +87,8 @@ def recalculate(application_id: str) -> dict[str, Any]:
     ceo = next((r for r in rounds if r["round_type"] == "CEO" and r["status"] != "Cancelled"), None)
     if ceo and ceo.get("passed") is True and app["status"] not in CLOSED_STATUSES | {"Offered"}:
         update["status"] = "Finalist"
+    elif ceo and ceo.get("passed") is not True and app["status"] == "Finalist":
+        update["status"] = "CEO_Round"  # the CEO score was edited below the threshold
     sb.table("application").update(update).eq("id", application_id).execute()
     return {**app, **update}
 
@@ -109,34 +109,23 @@ def candidate_contact(application_id: str) -> tuple[str, str, str]:
 def notify_candidate(
     background_tasks: BackgroundTasks,
     application_id: str,
-    subject: str,
-    headline: str,
-    body: str,
-    force: bool = False,
-) -> bool:
-    """Notify the candidate in-app, and queue an email when auto-email is enabled (or ``force``)."""
-    _notify_in_app(application_id, headline, body)
-    if not force and not get_settings()["auto_email"]:
-        return False
+    template_key: str,
+    in_app_title: str,
+    in_app_message: str,
+    context: dict[str, Any] | None = None,
+) -> None:
+    """Notify the candidate in-app and fire the matching email template."""
+    _notify_in_app(application_id, in_app_title, in_app_message)
     try:
-        email, name, _ = candidate_contact(application_id)
+        email, name, job_title = candidate_contact(application_id)
     except Exception:  # noqa: BLE001
         logger.exception("Could not resolve candidate for application %s", application_id)
-        return False
+        return
     background_tasks.add_task(
-        send_notification_email,
-        to_email=email,
-        subject=subject,
-        template_name="ats_update",
-        context={
-            "headline": html.escape(headline),
-            "candidate_name": html.escape(name),
-            "body_html": "".join(f"<p>{html.escape(p)}</p>" for p in body.split("\n") if p.strip()),
-            "cta_url": f"{settings.frontend_url}/candidate",
-            "cta_label": "Open Candidate Portal",
-        },
+        email_center.trigger, template_key, to_email=email, to_name=name,
+        context={"job_title": job_title, **(context or {})},
+        related_type="application", related_id=application_id,
     )
-    return True
 
 
 def _notify_in_app(application_id: str, title: str, body: str) -> None:

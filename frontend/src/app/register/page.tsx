@@ -92,16 +92,16 @@ export default function RegisterPage() {
 
   return (
     <AuthFrame
-      headline="Architect Your"
-      accent="Future Career."
-      blurb="Join the next generation of talent intelligence. Our AI-driven platform matches your unique profile with the right opportunities."
+      headline="Find Your"
+      accent="Next Role."
+      blurb="Create your profile, upload your resume and apply to open jobs that match your skills."
     >
       <form onSubmit={submit} className="mx-auto max-w-3xl space-y-12">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2">
           <div className="space-y-8">
             <div>
               <p className="mb-2 font-headline text-xs font-bold uppercase tracking-widest text-secondary">Step 01</p>
-              <h2 className="font-headline text-2xl font-bold text-primary">Core Identity</h2>
+              <h2 className="font-headline text-2xl font-bold text-primary">Your Details</h2>
             </div>
             <div className="space-y-5">
               <Field label="Full Name" htmlFor="full_name" error={errors.full_name}>
@@ -116,7 +116,7 @@ export default function RegisterPage() {
               <Field label="Contact Number" htmlFor="phone">
                 <Input id="phone" type="tel" className="h-12" value={form.phone} onChange={set("phone")} placeholder="+92 300 1234567" autoComplete="tel" />
               </Field>
-              <Field label="Secret Key" htmlFor="password" error={errors.password} hint="At least 8 characters">
+              <Field label="Password" htmlFor="password" error={errors.password} hint="At least 8 characters">
                 <div className="relative">
                   <Input id="password" type={showPassword ? "text" : "password"} className="h-12 pr-12" value={form.password} onChange={set("password")} placeholder="••••••••" autoComplete="new-password" />
                   <button type="button" onClick={() => setShowPassword((s) => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-outline" aria-label="Toggle password visibility">
@@ -130,7 +130,7 @@ export default function RegisterPage() {
           <div className="space-y-8">
             <div>
               <p className="mb-2 font-headline text-xs font-bold uppercase tracking-widest text-secondary">Step 02</p>
-              <h2 className="font-headline text-2xl font-bold text-primary">Intelligence Import</h2>
+              <h2 className="font-headline text-2xl font-bold text-primary">Your Resume</h2>
             </div>
             <div {...getRootProps()} className="group cursor-pointer" onClick={open}>
               <input {...getInputProps()} />
@@ -166,10 +166,10 @@ export default function RegisterPage() {
                   </span>
                 )}
                 <div>
-                  <p className="text-sm font-bold text-on-surface">{analyzing ? "Analyzing Document Structure…" : "Resume parsed"}</p>
+                  <p className="text-sm font-bold text-on-surface">{analyzing ? "Reading your resume…" : "Resume parsed"}</p>
                   <p className="text-[10px] uppercase tracking-tight text-on-surface-variant">
                     {analyzing
-                      ? "AI extraction in progress (first run loads the models)"
+                      ? "This can take a moment"
                       : `${preview?.skills.length ?? 0} skills · ${preview?.experience_count ?? 0} roles · ${preview?.education.length ?? 0} degrees`}
                   </p>
                 </div>
@@ -181,7 +181,7 @@ export default function RegisterPage() {
         {preview && (
           <div className="space-y-6 pt-2">
             <div className="flex items-center justify-between">
-              <h3 className="font-headline font-bold text-primary">Detected Expertise</h3>
+              <h3 className="font-headline font-bold text-primary">Skills Found in Your Resume</h3>
               <span className="rounded bg-tertiary-fixed px-2 py-1 text-[10px] font-bold text-on-tertiary-fixed">{preview.skills.length} SKILLS</span>
             </div>
             {preview.skills.length ? (
@@ -202,11 +202,11 @@ export default function RegisterPage() {
 
         <div className="flex flex-col-reverse items-start justify-between gap-6 pt-4 sm:flex-row sm:items-center">
           <p className="max-w-sm text-xs text-on-surface-variant">
-            By creating an account you allow Recruito&apos;s models to parse your resume to match you with roles. Already registered?{" "}
+            By creating an account you agree to your resume being analysed to match you with jobs. Already registered?{" "}
             <Link href="/login" className="font-bold text-secondary hover:underline">Sign in</Link>
           </p>
           <Button type="submit" size="lg" disabled={submitting || analyzing}>
-            {submitting ? "Creating profile…" : "Create Profile"} <Icon name="arrow_forward" className="text-[18px]" />
+            {submitting ? "Creating profile…" : "Create Account"} <Icon name="arrow_forward" className="text-[18px]" />
           </Button>
         </div>
       </form>

@@ -63,7 +63,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="My Profile" description="Keep your details and resume current — the matching engine uses them for recommendations." />
+      <PageHeader title="My Profile" description="Keep your details and resume up to date for better job matches." />
       <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
         <form onSubmit={save} className="space-y-6 rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -95,7 +95,7 @@ export default function ProfilePage() {
           </div>
           {!!p?.skills?.length && (
             <div className="rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
-              <h2 className="mb-4 font-headline text-lg font-bold text-primary">Detected Expertise</h2>
+              <h2 className="mb-4 font-headline text-lg font-bold text-primary">Skills Found in Your Resume</h2>
               <SkillChips skills={p.skills} tone="ai" max={20} />
             </div>
           )}

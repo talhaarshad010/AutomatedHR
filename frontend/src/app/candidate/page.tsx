@@ -25,8 +25,8 @@ export default function CandidateDashboard() {
   return (
     <div className="space-y-12">
       <header>
-        <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary">Candidate Portal</h1>
-        <p className="mt-2 text-on-surface-variant">Manage your applications and discover new opportunities tailored to your expertise.</p>
+        <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary">My Dashboard</h1>
+        <p className="mt-2 text-on-surface-variant">Track your applications and find jobs that match your skills.</p>
       </header>
 
       {!me?.profile?.resume_filename && (
@@ -58,7 +58,7 @@ export default function CandidateDashboard() {
         <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 className="font-headline text-2xl font-bold text-primary">Jobs for You</h2>
-            <p className="text-sm text-on-surface-variant">{skills.length ? `Based on your skills: ${skills.slice(0, 4).join(", ")}` : "Ranked by AI skill match with your profile"}</p>
+            <p className="text-sm text-on-surface-variant">{skills.length ? `Based on your skills: ${skills.slice(0, 4).join(", ")}` : "Ranked by how well they match your profile"}</p>
           </div>
           <Link href="/candidate/jobs" className="text-sm font-bold text-secondary hover:underline">View All Jobs</Link>
         </div>

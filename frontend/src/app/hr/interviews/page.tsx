@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { ScoreDialog } from "@/components/ats/score-dialog";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -15,6 +16,7 @@ import { format, parseISO } from "date-fns";
 export default function InterviewsPage() {
   const [tab, setTab] = useState<"upcoming" | "completed" | "all">("upcoming");
   const [rounds, setRounds] = useState<InterviewRound[] | null>(null);
+  const [scoring, setScoring] = useState<InterviewRound | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -47,7 +49,7 @@ export default function InterviewsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Interview Schedule" description="HR → Technical → CEO rounds. Analyse a transcript to score a round and unlock the next one." />
+      <PageHeader title="Interviews" description="Schedule rounds and score each one manually or with AI." />
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
         <TabsList>
           <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
@@ -90,7 +92,14 @@ export default function InterviewsPage() {
                         <a href={r.meeting_link} target="_blank" rel="noreferrer"><Button size="sm" variant="outline"><Icon name="videocam" className="text-[16px]" /> Join</Button></a>
                       )}
                       {r.status !== "Cancelled" && (
-                        <Link href={`/hr/interviews/${r.id}`}><Button size="sm" variant={r.status === "Completed" ? "secondary" : "ai"}><Icon name="mic" className="text-[16px]" /> {r.status === "Completed" ? "Analysis" : "Analyze"}</Button></Link>
+                        <>
+                          <Button size="sm" variant="secondary" onClick={() => setScoring(r)}>
+                            <Icon name="edit" className="text-[16px]" /> {r.status === "Completed" ? "Edit Score" : "Enter Score"}
+                          </Button>
+                          <Link href={`/hr/interviews/${r.id}`}>
+                            <Button size="sm" variant="ai"><Icon name="auto_awesome" className="text-[16px]" /> {r.status === "Completed" ? "View Evaluation" : "Analyze with AI"}</Button>
+                          </Link>
+                        </>
                       )}
                       {r.status === "Scheduled" && (
                         <Button size="icon" variant="ghost" onClick={() => cancel(r)} aria-label="Cancel interview"><Icon name="event_busy" /></Button>
@@ -102,6 +111,18 @@ export default function InterviewsPage() {
             </section>
           ))}
         </div>
+      )}
+
+      {scoring && (
+        <ScoreDialog
+          open={!!scoring}
+          onOpenChange={(o) => !o && setScoring(null)}
+          roundId={scoring.id}
+          title={`${scoring.round_label} for ${scoring.candidate_name}`}
+          currentScore={scoring.score}
+          currentNotes={scoring.evaluation?.notes}
+          onSaved={load}
+        />
       )}
     </div>
   );

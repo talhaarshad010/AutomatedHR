@@ -29,7 +29,13 @@ apiClient.interceptors.request.use(
 
 // ── Response interceptor ────────────────────────────────────────────
 apiClient.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const undoId = response.headers?.["x-undo-id"];
+    if (undoId && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("recruito:undoable", { detail: { id: undoId, label: response.headers["x-undo-label"] } }));
+    }
+    return response;
+  },
   (error) => {
     if (error.response) {
       const status = error.response.status;

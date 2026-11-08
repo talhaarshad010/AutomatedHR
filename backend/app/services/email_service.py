@@ -12,6 +12,7 @@ inside ``_dispatch()``.
 
 from __future__ import annotations
 
+import html
 import logging
 import smtplib
 from email.mime.multipart import MIMEMultipart
@@ -126,6 +127,20 @@ _TEMPLATES["ats_update"] = """
     """
 
 
+_TEMPLATES["generic"] = """
+    <html>
+    <body style="font-family: 'Inter', 'Segoe UI', sans-serif; color: #1e293b; max-width: 600px; margin: auto;">
+        <div style="background: linear-gradient(135deg, #4f46e5, #7c3aed); padding: 28px; border-radius: 10px 10px 0 0;">
+            <h1 style="color: #fff; margin: 0; font-size: 20px;">{subject}</h1>
+        </div>
+        <div style="padding: 24px; background: #f8fafc; border-radius: 0 0 10px 10px; line-height: 1.6;">
+            {body_html}
+        </div>
+    </body>
+    </html>
+    """
+
+
 # ── Transport ──────────────────────────────────────────────────────
 
 def _dispatch(to_email: str, subject: str, html_body: str) -> None:
@@ -200,3 +215,14 @@ def send_notification_email(
 
     html_body = template.format(**context)
     _dispatch(to_email, subject, html_body)
+
+
+def send_text_email(to_email: str, subject: str, body: str) -> bool:
+    """Send a plain-text message in the branded wrapper.
+
+    Returns True when handed to SMTP, False when SMTP is not configured.
+    Raises if the SMTP server rejects it.
+    """
+    body_html = "".join(f"<p>{html.escape(p).replace(chr(10), '<br/>')}</p>" for p in body.split("\n\n") if p.strip())
+    _dispatch(to_email, subject, _TEMPLATES["generic"].format(subject=html.escape(subject), body_html=body_html))
+    return settings.smtp_configured

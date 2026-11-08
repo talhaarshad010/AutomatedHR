@@ -10,12 +10,14 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 
 from ..core.auth import get_current_user
 from ..core.roles import UserRole
 from ..core.supabase_client import get_supabase_admin
 from ..schemas.auth import CurrentUser
+from ..services import email_center
+from ..services.change_log import ChangeTracker
 from ..schemas.probation import (
     ProbationCreate,
     ProbationResponse,
@@ -24,6 +26,8 @@ from ..schemas.probation import (
 )
 
 router = APIRouter(prefix="/post-hiring/probation", tags=["Probation"])
+
+_OUTCOME_TEMPLATES = {"Confirmed": "probation_confirmed", "Extended": "probation_extended", "Terminated": "probation_terminated"}
 
 
 # ── Create probation ──────────────────────────────────────────────
@@ -74,6 +78,8 @@ async def list_probations(
 async def review_probation(
     probation_id: UUID,
     payload: ProbationReviewUpdate,
+    background_tasks: BackgroundTasks,
+    response: Response,
     current_user: CurrentUser = Depends(get_current_user),
 ) -> dict:
     """Submit a probation review.
@@ -115,6 +121,9 @@ async def review_probation(
         )
 
     sb = get_supabase_admin()
+    tracker = ChangeTracker("Updated probation review", current_user)
+    tracker.capture("probation", probation_id)
+    previous = sb.table("probation").select("final_status").eq("id", str(probation_id)).limit(1).execute().data
     result = (
         sb.table("probation")
         .update(update_data)
@@ -124,5 +133,20 @@ async def review_probation(
 
     if not result.data:
         raise HTTPException(status_code=404, detail="Probation record not found.")
+
+    tracker.commit(response)
+    outcome = update_data.get("final_status")
+    if outcome in _OUTCOME_TEMPLATES and (not previous or previous[0]["final_status"] != outcome):
+        emp = sb.table("employee").select("employee_id, designation, department, candidate(first_name, last_name, email)").eq(
+            "id", result.data[0]["employee_id"]).single().execute().data
+        cand = emp["candidate"]
+        background_tasks.add_task(
+            email_center.trigger, _OUTCOME_TEMPLATES[outcome], to_email=cand["email"],
+            to_name=f"{cand['first_name']} {cand['last_name']}".strip(),
+            context={"designation": emp["designation"], "department": emp["department"], "employee_code": emp["employee_id"],
+                     "probation_end": result.data[0]["end_date"], "hr_feedback": result.data[0].get("hr_feedback") or "",
+                     "manager_feedback": result.data[0].get("manager_feedback") or ""},
+            related_type="probation", related_id=result.data[0]["id"],
+        )
 
     return result.data[0]

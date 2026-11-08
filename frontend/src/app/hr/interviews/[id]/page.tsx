@@ -4,15 +4,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { ScoreDialog } from "@/components/ats/score-dialog";
 import { SkillChips } from "@/components/ats/skill-chips";
 import { Icon } from "@/components/icon";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  analyzeTranscript, getApplication, getInterview, scoreRoundManually,
+  analyzeTranscript, getApplication, getInterview,
   type ApplicationDetail, type InterviewRound, type RoundEvaluation,
 } from "@/lib/api/ats";
 import { fmtDateTime } from "@/lib/format";
@@ -36,8 +35,7 @@ export default function TranscriptAnalyzerPage() {
   const [app, setApp] = useState<ApplicationDetail | null>(null);
   const [transcript, setTranscript] = useState("");
   const [running, setRunning] = useState(false);
-  const [manualScore, setManualScore] = useState("");
-  const [manualNotes, setManualNotes] = useState("");
+  const [scoreOpen, setScoreOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -66,21 +64,6 @@ export default function TranscriptAnalyzerPage() {
     }
   };
 
-  const saveManual = async () => {
-    const value = Number(manualScore);
-    if (Number.isNaN(value) || value < 0 || value > 10) return toast.error("Enter a score between 0 and 10.");
-    setRunning(true);
-    try {
-      await scoreRoundManually(id, value, manualNotes || undefined);
-      toast.success("Score recorded");
-      await load();
-    } catch (err) {
-      toast.error((err as Error).message);
-    } finally {
-      setRunning(false);
-    }
-  };
-
   if (!round) return <div className="skeleton h-96 w-full" />;
 
   const ev = round.evaluation;
@@ -98,21 +81,27 @@ export default function TranscriptAnalyzerPage() {
 
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary">Transcript Analyzer</h1>
+          <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary">Interview Evaluation</h1>
           <p className="mt-2 max-w-2xl text-on-surface-variant">
-            AI-driven analysis of interview performance for <b>{round.candidate_name}</b> · {round.round_label} · {round.job_title} ({round.req_code}) · {fmtDateTime(round.scheduled_at)}
+            Score this interview manually or let AI analyze the transcript for <b>{round.candidate_name}</b> · {round.round_label} · {round.job_title} ({round.req_code}) · {fmtDateTime(round.scheduled_at)}
           </p>
         </div>
-        <StatusBadge status={round.status} />
+        <div className="flex items-center gap-3">
+          <StatusBadge status={round.status} />
+          {round.status !== "Cancelled" && (
+            <Button variant="secondary" onClick={() => setScoreOpen(true)}>
+              <Icon name="edit" className="text-[18px]" /> {round.score != null ? "Edit Score" : "Enter Score Manually"}
+            </Button>
+          )}
+        </div>
       </header>
 
       <div className="grid gap-8 xl:grid-cols-[1fr_380px]">
         <div className="space-y-8">
           <section className="rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <p className="meta-label">Interview Data Input</p>
+              <p className="meta-label">Interview Transcript (for AI analysis)</p>
               <div className="flex gap-2">
-                <span className="rounded-md bg-tertiary-fixed px-2 py-0.5 text-[10px] font-bold text-on-tertiary-fixed-variant">AI ENHANCED</span>
                 <span className="rounded-md bg-surface-container-high px-2 py-0.5 text-[10px] font-bold text-on-surface-variant">{round.round_type === "HR" ? "BEHAVIORAL" : "TECHNICAL"} RUBRIC</span>
               </div>
             </div>
@@ -126,7 +115,7 @@ export default function TranscriptAnalyzerPage() {
               <p className="text-xs text-on-surface-variant">Prefix lines with <code>Interviewer:</code> and <code>Candidate:</code> for talk-ratio analysis. {transcript.split(/\s+/).filter(Boolean).length} words.</p>
               <Button variant="ai" size="lg" onClick={analyze} disabled={running || round.status === "Cancelled"}>
                 <Icon name="analytics" className={cn("text-[18px]", running && "animate-pulse")} />
-                {running ? "Analyzing…" : round.status === "Completed" ? "Re-analyze" : "Analyze Performance"}
+                {running ? "Analyzing…" : round.status === "Completed" ? "Analyze Again with AI" : "Analyze with AI"}
               </Button>
             </div>
           </section>
@@ -199,23 +188,13 @@ export default function TranscriptAnalyzerPage() {
             </>
           )}
 
-          {round.status !== "Completed" && round.status !== "Cancelled" && (
-            <details className="rounded-xl bg-surface-container-low p-6">
-              <summary className="cursor-pointer font-headline font-bold text-primary">No transcript? Record a score manually</summary>
-              <div className="mt-4 grid gap-4 sm:grid-cols-[160px_1fr_auto] sm:items-end">
-                <Field label="Score (0–10)" htmlFor="ms"><Input id="ms" type="number" min={0} max={10} step={0.1} value={manualScore} onChange={(e) => setManualScore(e.target.value)} /></Field>
-                <Field label="Notes" htmlFor="mn"><Input id="mn" value={manualNotes} onChange={(e) => setManualNotes(e.target.value)} placeholder="Panel summary" /></Field>
-                <Button onClick={saveManual} disabled={running}>Save Score</Button>
-              </div>
-            </details>
-          )}
         </div>
 
         <aside className="space-y-6">
           <section className="relative overflow-hidden rounded-xl bg-primary p-6 text-white shadow-float">
-            <p className="meta-label text-on-primary-container">Comprehensive Analysis</p>
+            <p className="meta-label text-on-primary-container">Overall Score</p>
             <p className="mt-2 font-headline text-6xl font-extrabold">{combined != null ? (Number(combined) / 10).toFixed(1) : "—"}</p>
-            <p className="meta-label text-on-primary-container">Combined Score</p>
+            <p className="meta-label text-on-primary-container">Out of 10</p>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-lg bg-white/10 p-3">
                 <p className="text-[10px] font-bold uppercase text-on-primary-container">Resume ({Math.round(resumeWeight * 100)}%)</p>
@@ -235,6 +214,7 @@ export default function TranscriptAnalyzerPage() {
               <p className="font-headline text-3xl font-extrabold text-primary">{Number(round.score).toFixed(1)}/10</p>
               <p className="text-sm text-on-surface">{round.passed ? `Passed (threshold ${threshold}%) — the next round is unlocked.` : `Below the ${threshold}% promotion threshold.`}</p>
               {ai && <p className="mt-2 text-sm font-bold text-primary">Recommendation: {ai.hire_recommendation}</p>}
+              {ev?.notes && <p className="mt-2 text-sm text-on-surface">Notes: {ev.notes}</p>}
             </section>
           )}
 
@@ -259,7 +239,7 @@ export default function TranscriptAnalyzerPage() {
 
           {!!ai?.insights.length && (
             <section className="rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
-              <p className="meta-label mb-4">Match Insights</p>
+              <p className="meta-label mb-4">Key Observations</p>
               <ul className="space-y-4">
                 {ai.insights.map((ins, i) => (
                   <li key={i} className="flex gap-3">
@@ -272,6 +252,16 @@ export default function TranscriptAnalyzerPage() {
           )}
         </aside>
       </div>
+
+      <ScoreDialog
+        open={scoreOpen}
+        onOpenChange={setScoreOpen}
+        roundId={round.id}
+        title={`${round.round_label} for ${round.candidate_name}`}
+        currentScore={round.score}
+        currentNotes={ev?.notes}
+        onSaved={load}
+      />
     </div>
   );
 }

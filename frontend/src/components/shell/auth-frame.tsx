@@ -26,10 +26,9 @@ export function AuthFrame({ headline, accent, blurb, children }: {
           <div className="flex items-start gap-4">
             <Icon name="auto_awesome" className="text-tertiary-fixed" />
             <div>
-              <p className="mb-1 font-headline text-sm font-bold text-white">COGNITIVE ANALYSIS</p>
+              <p className="mb-1 font-headline text-sm font-bold text-white">AI RESUME ANALYSIS</p>
               <p className="text-xs leading-relaxed text-on-primary-container">
-                Our AI parses technical capabilities and soft-skill markers directly from your professional narrative —
-                with names and locations masked to reduce bias.
+                Your resume is read automatically to match you with the right jobs. Names and locations are hidden during scoring to reduce bias.
               </p>
             </div>
           </div>

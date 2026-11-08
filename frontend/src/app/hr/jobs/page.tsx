@@ -38,8 +38,8 @@ export default function JobsPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Job Postings" description="Requisitions, their AI-parsed requirements and live applicant pipelines.">
-        <Link href="/hr/jobs/new"><Button><Icon name="add" className="text-[18px]" /> New Requisition</Button></Link>
+      <PageHeader title="Jobs" description="Create, publish and close job postings, and see applicants for each.">
+        <Link href="/hr/jobs/new"><Button><Icon name="add" className="text-[18px]" /> Post a Job</Button></Link>
       </PageHeader>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
@@ -57,7 +57,7 @@ export default function JobsPage() {
         <div className="rounded-xl bg-surface-container-lowest p-16 text-center shadow-ambient">
           <Icon name="work" className="mb-2 text-4xl text-outline" />
           <p className="font-headline font-bold text-primary">No postings here yet</p>
-          <Link href="/hr/jobs/new" className="mt-2 inline-block text-sm font-bold text-secondary hover:underline">Create your first requisition</Link>
+          <Link href="/hr/jobs/new" className="mt-2 inline-block text-sm font-bold text-secondary hover:underline">Post your first job</Link>
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

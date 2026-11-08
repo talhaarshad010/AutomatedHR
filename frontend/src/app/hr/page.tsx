@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { ActivityFeed } from "@/components/ats/activity-feed";
 import { RankedTable } from "@/components/ats/ranked-table";
 import { KPICard } from "@/components/ui/kpi-card";
+import { PageHeader } from "@/components/ui/page-header";
 import { getAtsDashboard, type AtsDashboard } from "@/lib/api/ats";
 
 export default function HrDashboard() {
@@ -18,6 +19,7 @@ export default function HrDashboard() {
   const k = data?.kpis;
   return (
     <div className="space-y-10">
+      <PageHeader title="Recruitment Dashboard" description="Candidates, open jobs and upcoming interviews at a glance." />
       <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <KPICard
           title="Total Candidates"
@@ -27,10 +29,10 @@ export default function HrDashboard() {
           trend={k?.weekly_change_pct != null ? { value: k.weekly_change_pct, isPositive: k.weekly_change_pct >= 0 } : undefined}
           caption={k ? `+${k.new_this_week} this week` : undefined}
         />
-        <KPICard title="Screening Status" value={k?.in_final_rounds ?? 0} loading={!data} color="secondary" caption="In Final Rounds" />
-        <div className="relative overflow-hidden rounded-xl bg-primary p-6 text-white shadow-float">
+        <KPICard title="In Final Rounds" value={k?.in_final_rounds ?? 0} loading={!data} color="secondary" caption={k ? `${k.in_screening} in screening` : undefined} />
+        <div className="relative overflow-hidden rounded-xl bg-cta-gradient p-6 text-white shadow-float">
           <div className="relative z-10">
-            <p className="meta-label mb-1 text-on-primary-container">Job Openings</p>
+            <p className="meta-label mb-1 text-on-primary-container">Open Jobs</p>
             <div className="flex items-end justify-between">
               <h3 className="font-headline text-4xl font-extrabold">{k?.open_jobs ?? "—"}</h3>
               <Link href="/hr/jobs" className="rounded-full bg-white/10 px-3 py-1.5 text-xs ring-1 ring-white/20 transition-colors hover:bg-white/20">View All</Link>
@@ -45,7 +47,7 @@ export default function HrDashboard() {
         <RankedTable />
         <aside className="space-y-6">
           <div className="rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
-            <h3 className="mb-4 font-headline text-lg font-bold text-primary">Pipeline Funnel</h3>
+            <h3 className="mb-4 font-headline text-lg font-bold text-primary">Hiring Funnel</h3>
             <div className="space-y-3">
               {(data?.funnel ?? []).map((f) => {
                 const max = Math.max(1, data?.funnel[0]?.count ?? 1);

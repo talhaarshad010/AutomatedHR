@@ -303,8 +303,8 @@ export default function OffersPage() {
     <div className="space-y-6 animate-fade-in">
       {/* ── Page Header ──────────────────────────────────────────── */}
       <PageHeader
-        title="Offer Management"
-        description="Generate, track, and manage candidate offers"
+        title="Offers"
+        description="Create offer letters and track responses."
         icon={FileText}
       >
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
