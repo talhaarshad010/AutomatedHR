@@ -13,7 +13,7 @@ import logging
 
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
 
 from ..core.auth import RoleChecker, get_current_hr_admin, get_current_user
 from ..core.roles import UserRole
@@ -26,6 +26,7 @@ from ..schemas.document import (
     DocumentVerificationUpdate,
     VerificationStatus,
 )
+from ..services.change_log import ChangeTracker
 from ..services.storage import upload_document
 
 logger = logging.getLogger(__name__)
@@ -108,6 +109,7 @@ async def update_document_status(
     document_id: UUID,
     payload: DocumentVerificationUpdate,
     background_tasks: BackgroundTasks,
+    response: Response,
     _current_user: CurrentUser = Depends(get_current_hr_admin),
 ) -> dict:
     """HR Admin updates a document's verification status and remarks.
@@ -122,6 +124,8 @@ async def update_document_status(
         update_data["hr_remarks"] = payload.hr_remarks
 
     sb = get_supabase_admin()
+    tracker = ChangeTracker(f"Marked document {payload.verification_status.value}", _current_user)
+    tracker.capture("document_verification", document_id)
     result = (
         sb.table("document_verification")
         .update(update_data)
@@ -136,7 +140,8 @@ async def update_document_status(
         )
         
     doc = result.data[0]
-    
+    tracker.commit(response)
+
     if payload.verification_status == VerificationStatus.VERIFIED:
         background_tasks.add_task(_check_and_spawn_onboarding_tasks, doc["candidate_id"])
 

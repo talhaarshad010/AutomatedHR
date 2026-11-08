@@ -184,8 +184,8 @@ export default function OnboardingPage() {
     <div className="space-y-6 animate-fade-in flex flex-col h-[calc(100vh-100px)]">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageHeader
-          title="Onboarding Board"
-          description="Track and manage new hire onboarding tasks"
+          title="Onboarding"
+          description="Track each new hire's onboarding tasks."
           icon={KanbanSquare}
         />
         

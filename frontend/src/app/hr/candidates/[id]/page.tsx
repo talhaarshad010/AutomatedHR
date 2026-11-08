@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { ActivityFeed } from "@/components/ats/activity-feed";
 import { ROUND_LABEL, ScheduleDialog } from "@/components/ats/schedule-dialog";
+import { ScoreDialog } from "@/components/ats/score-dialog";
 import { ScoreBar, ScoreRing } from "@/components/ats/score";
 import { SkillChips } from "@/components/ats/skill-chips";
 import { Icon } from "@/components/icon";
@@ -24,9 +25,11 @@ import { cn } from "@/lib/utils";
 
 const ORDER: RoundType[] = ["HR", "Technical", "CEO"];
 
-function RoundCard({ type, round, locked, onSchedule, canSchedule }: {
+function RoundCard({ type, round, locked, onSchedule, canSchedule, candidateName, onScored }: {
   type: RoundType; round?: InterviewRound; locked: boolean; canSchedule: boolean; onSchedule: () => void;
+  candidateName: string; onScored: () => void;
 }) {
+  const [scoreOpen, setScoreOpen] = useState(false);
   const completed = round?.status === "Completed";
   const summary = round?.evaluation?.ai?.feedback.executive_summary || round?.evaluation?.notes;
   return (
@@ -51,17 +54,20 @@ function RoundCard({ type, round, locked, onSchedule, canSchedule }: {
             </p>
           </div>
         </div>
-        {completed ? (
-          <StatusBadge status={round?.passed ? "Completed" : "Rejected"} label={round?.passed ? "Passed" : "Below threshold"} />
-        ) : round ? (
-          <Link href={`/hr/interviews/${round.id}`}><Button size="sm" variant="ai"><Icon name="mic" className="text-[16px]" /> Analyze</Button></Link>
+        {round && round.status !== "Cancelled" ? (
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+            {completed && <StatusBadge status={round.passed ? "Completed" : "Rejected"} label={round.passed ? "Passed" : "Below pass mark"} />}
+            <Button size="sm" variant="secondary" onClick={() => setScoreOpen(true)}><Icon name="edit" className="text-[16px]" /> {completed ? "Edit Score" : "Enter Score"}</Button>
+            <Link href={`/hr/interviews/${round.id}`}><Button size="sm" variant="ai"><Icon name="auto_awesome" className="text-[16px]" /> {completed ? "View" : "Analyze with AI"}</Button></Link>
+          </div>
         ) : canSchedule ? (
           <Button size="sm" variant="secondary" onClick={onSchedule}>Schedule</Button>
         ) : null}
       </div>
       {summary && <p className="mt-4 rounded-lg bg-surface-container-low p-3 text-sm italic text-on-surface-variant">&ldquo;{summary}&rdquo;</p>}
-      {completed && round && (
-        <Link href={`/hr/interviews/${round.id}`} className="mt-3 inline-block text-xs font-bold text-secondary hover:underline">View full analysis →</Link>
+      {round && (
+        <ScoreDialog open={scoreOpen} onOpenChange={setScoreOpen} roundId={round.id} title={`${ROUND_LABEL[type]} for ${candidateName}`}
+          currentScore={round.score} currentNotes={round.evaluation?.notes} onSaved={onScored} />
       )}
     </div>
   );
@@ -141,7 +147,7 @@ export default function CandidateProfilePage() {
   return (
     <div className="space-y-8">
       <Link href="/hr/candidates" className="inline-flex items-center gap-1 text-sm font-semibold text-on-surface-variant hover:text-primary">
-        <Icon name="arrow_back" className="text-[18px]" /> Talent Pool
+        <Icon name="arrow_back" className="text-[18px]" /> Candidates
       </Link>
 
       <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -178,7 +184,7 @@ export default function CandidateProfilePage() {
           <section className="rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 font-headline text-xl font-bold text-primary">
-                <Icon name="psychology" className="text-on-tertiary-container" /> AI Cognitive Match
+                <Icon name="psychology" className="text-on-tertiary-container" /> Resume Match
               </h2>
               <div className="flex gap-2">
                 <Button size="sm" variant="ghost" onClick={() => act(() => rescoreApplication(app.id), "Re-scoring queued")} disabled={busy}>
@@ -194,7 +200,7 @@ export default function CandidateProfilePage() {
                 {app.screening_status === "Failed" ? <Icon name="error" className="text-error" /> : <span className="h-8 w-8 animate-spin rounded-full border-4 border-secondary/20 border-t-secondary" />}
                 <div>
                   <p className="font-bold text-on-surface">{app.screening_status === "Failed" ? "Scoring failed" : "Scoring in progress…"}</p>
-                  <p className="text-xs text-on-surface-variant">{app.screening_error || "Parsing resume, masking PII and running semantic matching."}</p>
+                  <p className="text-xs text-on-surface-variant">{app.screening_error || "Reading the resume and comparing it with the job."}</p>
                 </div>
               </div>
             ) : (
@@ -213,8 +219,8 @@ export default function CandidateProfilePage() {
                   </div>
                 </div>
                 <div className="space-y-5">
-                  <ScoreBar label="Skill Match" value={breakdown?.skills?.score} weight={breakdown?.skills?.weight} hint="Taxonomy + semantic skill overlap with the job requirements" />
-                  <ScoreBar label="Experience Context" value={breakdown?.experience_context?.score} weight={breakdown?.experience_context?.weight} hint="Sentence-BERT cosine similarity between experience and responsibilities" />
+                  <ScoreBar label="Skill Match" value={breakdown?.skills?.score} weight={breakdown?.skills?.weight} hint="How many of the job's required skills the candidate has" />
+                  <ScoreBar label="Experience Context" value={breakdown?.experience_context?.score} weight={breakdown?.experience_context?.weight} hint="How closely past work matches this job's responsibilities" />
                   <ScoreBar label="Years of Experience" value={breakdown?.years_experience?.score} weight={breakdown?.years_experience?.weight} />
                   <ScoreBar label="Education" value={breakdown?.education?.score} weight={breakdown?.education?.weight} />
                   {app.knockout_reason && (
@@ -229,11 +235,11 @@ export default function CandidateProfilePage() {
             {breakdown?.skills && (
               <div className="mt-6 grid gap-6 md:grid-cols-2">
                 <div>
-                  <p className="meta-label mb-2">Matched Keywords</p>
+                  <p className="meta-label mb-2">Matched Skills</p>
                   <SkillChips skills={[...breakdown.skills.matched, ...(breakdown.skills.semantic_matched || [])]} tone="match" />
                 </div>
                 <div>
-                  <p className="meta-label mb-2">Missing</p>
+                  <p className="meta-label mb-2">Missing Skills</p>
                   <SkillChips skills={breakdown.skills.missing} tone="missing" />
                 </div>
               </div>
@@ -241,7 +247,7 @@ export default function CandidateProfilePage() {
           </section>
 
           <section className="space-y-4">
-            <h2 className="font-headline text-xl font-bold text-primary">Interview Workflow</h2>
+            <h2 className="font-headline text-xl font-bold text-primary">Interview Rounds</h2>
             {ORDER.map((type, i) => {
               const prev = i === 0 ? undefined : roundsByType[ORDER[i - 1]];
               const locked = i > 0 && prev?.passed !== true;
@@ -253,6 +259,8 @@ export default function CandidateProfilePage() {
                   locked={locked}
                   canSchedule={!closed && app.next_round === type}
                   onSchedule={() => setScheduleOpen(true)}
+                  candidateName={name}
+                  onScored={load}
                 />
               );
             })}
@@ -340,7 +348,7 @@ export default function CandidateProfilePage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="font-headline text-xl font-extrabold text-primary">Override match score</DialogTitle>
-            <DialogDescription>Your correction is logged for active learning — retraining in Model Settings learns new weights from these overrides.</DialogDescription>
+            <DialogDescription>Your correction is kept when scores are refreshed.</DialogDescription>
           </DialogHeader>
           <Field label="Corrected score (0–100)" htmlFor="ov"><Input id="ov" type="number" min={0} max={100} value={overrideValue} onChange={(e) => setOverrideValue(e.target.value)} /></Field>
           <Field label="Why?" htmlFor="ovr"><Textarea id="ovr" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} placeholder="e.g. Strong domain experience the parser missed" /></Field>

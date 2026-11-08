@@ -57,14 +57,14 @@ export default function CareerCoachPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Career Coach" description="AI guidance grounded in your resume — rewrite bullets, close skill gaps and prepare for interviews." />
+      <PageHeader title="Career Coach" description="Improve your resume, see which skills to build and prepare for interviews." />
       {!hasResume && <p className="rounded-xl bg-warning-light p-4 text-sm text-warning">Upload a resume on your profile to use the coach.</p>}
 
       <Tabs defaultValue="rewrite">
         <TabsList>
-          <TabsTrigger value="rewrite">Bullet Rewrite</TabsTrigger>
+          <TabsTrigger value="rewrite">Improve Resume</TabsTrigger>
           <TabsTrigger value="gaps">Skill Gaps</TabsTrigger>
-          <TabsTrigger value="chat">Coach Chat</TabsTrigger>
+          <TabsTrigger value="chat">Ask the Coach</TabsTrigger>
         </TabsList>
 
         <TabsContent value="rewrite" className="space-y-6 pt-4">

@@ -111,3 +111,14 @@ def assert_employee_access(user: CurrentUser, employee_id: str) -> None:
         return
     if employee_id_for_user(user) != str(employee_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Employee not found.")
+
+
+_PAY_FIELDS = ("basic_salary", "allowances", "bank_name", "bank_account_title", "bank_account_number", "tax_number")
+
+
+def redact_pay(employee: dict[str, Any], user: CurrentUser) -> None:
+    """Salary and bank details are visible to HR Admins and the employee themselves only."""
+    if user.role in (UserRole.HR_ADMIN, UserRole.EMPLOYEE):
+        return
+    for field in _PAY_FIELDS:
+        employee.pop(field, None)

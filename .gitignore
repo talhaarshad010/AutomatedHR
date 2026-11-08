@@ -1,6 +1,4 @@
 # Secrets
-.env
-.env.*
 !.env.example
 !.env.local.example
 
@@ -45,3 +43,7 @@ deploy/.vercel-token
 # Local tooling and nested legacy repo
 .claude/
 IntervierwEvaluation/ui/
+
+# Stray file whose name is a token
+deploy/.vcp_*
+config.bat

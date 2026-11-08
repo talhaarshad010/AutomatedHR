@@ -8,8 +8,8 @@ import { KPICard } from "@/components/ui/kpi-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { getAtsDashboard, type AtsDashboard } from "@/lib/api/ats";
 
-const BAR = "#006492";
-const BAR_SOFT = "#58bcfd";
+const BAR = "#4f46e5";
+const BAR_SOFT = "#a5b4fc";
 
 export default function AnalyticsPage() {
   const [data, setData] = useState<AtsDashboard | null>(null);
@@ -21,10 +21,10 @@ export default function AnalyticsPage() {
   const k = data?.kpis;
   return (
     <div className="space-y-10">
-      <PageHeader title="Analytics" description="Recruiting funnel, AI score distribution and post-hiring trends." />
+      <PageHeader title="Analytics" description="Hiring funnel, candidate scores and workforce trends." />
 
       <section className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        <KPICard title="Avg Match Score" value={k?.avg_match_score ?? 0} suffix="%" decimals={1} loading={!data} color="primary" />
+        <KPICard title="Average Match Score" value={k?.avg_match_score ?? 0} suffix="%" decimals={1} loading={!data} color="primary" />
         <KPICard title="Interviewing" value={k?.interviewing ?? 0} loading={!data} color="secondary" />
         <KPICard title="Offers Out" value={k?.offers_out ?? 0} loading={!data} color="teal" />
         <KPICard title="Hired" value={k?.hired ?? 0} loading={!data} color="emerald" />
@@ -37,10 +37,10 @@ export default function AnalyticsPage() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.funnel ?? []} layout="vertical" margin={{ left: 24 }}>
-                <CartesianGrid horizontal={false} stroke="#e0e3e5" />
-                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: "#44474c" }} />
-                <YAxis type="category" dataKey="stage" tick={{ fontSize: 12, fill: "#44474c" }} width={96} />
-                <Tooltip cursor={{ fill: "#f2f4f6" }} />
+                <CartesianGrid horizontal={false} stroke="#e2e7f1" />
+                <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: "#475569" }} />
+                <YAxis type="category" dataKey="stage" tick={{ fontSize: 12, fill: "#475569" }} width={96} />
+                <Tooltip cursor={{ fill: "#eef1f9" }} />
                 <Bar dataKey="count" radius={[0, 4, 4, 0]}>
                   {(data?.funnel ?? []).map((_, i) => <Cell key={i} fill={i === 0 ? BAR : BAR_SOFT} />)}
                 </Bar>
@@ -54,11 +54,11 @@ export default function AnalyticsPage() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.score_distribution ?? []}>
-                <CartesianGrid vertical={false} stroke="#e0e3e5" />
-                <XAxis dataKey="range" tick={{ fontSize: 12, fill: "#44474c" }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#44474c" }} />
-                <Tooltip cursor={{ fill: "#f2f4f6" }} />
-                <Bar dataKey="count" fill="#29a195" radius={[4, 4, 0, 0]} />
+                <CartesianGrid vertical={false} stroke="#e2e7f1" />
+                <XAxis dataKey="range" tick={{ fontSize: 12, fill: "#475569" }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#475569" }} />
+                <Tooltip cursor={{ fill: "#eef1f9" }} />
+                <Bar dataKey="count" fill="#0d9488" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -66,7 +66,7 @@ export default function AnalyticsPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-headline text-2xl font-extrabold text-primary">Post-Hiring</h2>
+        <h2 className="font-headline text-2xl font-extrabold text-primary">Workforce</h2>
         <PostHiringAnalytics />
       </section>
     </div>

@@ -88,8 +88,8 @@ export default function EmployeesPage() {
     <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageHeader
-          title="Employee Directory"
-          description="View and manage all employees in the organization"
+          title="Employees"
+          description="Search employees and open a profile to view or edit details."
           icon={Users}
         />
         

@@ -52,7 +52,7 @@ export default function JobApplyPage() {
   return (
     <div className="space-y-8">
       <Link href="/candidate/jobs" className="inline-flex items-center gap-1 text-sm font-semibold text-on-surface-variant hover:text-primary">
-        <Icon name="arrow_back" className="text-[18px]" /> Open Roles
+        <Icon name="arrow_back" className="text-[18px]" /> Open Jobs
       </Link>
       <div className="grid gap-8 xl:grid-cols-[1fr_400px]">
         <article className="space-y-6 rounded-xl bg-surface-container-lowest p-8 shadow-ambient">
@@ -62,7 +62,7 @@ export default function JobApplyPage() {
             <p className="mt-2 text-on-surface-variant">{[job.department, job.location, job.work_mode].filter(Boolean).join(" • ")}{salaryRange(job.salary_min, job.salary_max) && ` • ${salaryRange(job.salary_min, job.salary_max)}`}</p>
           </div>
           <div>
-            <p className="meta-label mb-2">Mandatory Competencies</p>
+            <p className="meta-label mb-2">Required Skills</p>
             <SkillChips skills={job.skills} tone="ai" />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -70,7 +70,7 @@ export default function JobApplyPage() {
             <div className="rounded-lg bg-surface-container-low p-4"><p className="meta-label">Education</p><p className="font-bold text-primary">{job.degree || "Not required"}</p></div>
           </div>
           <div>
-            <h2 className="mb-2 font-headline text-lg font-bold text-primary">About the role</h2>
+            <h2 className="mb-2 font-headline text-lg font-bold text-primary">About the Role</h2>
             <p className="whitespace-pre-line leading-relaxed text-on-surface">{job.description}</p>
           </div>
           {!!job.requirements.length && (

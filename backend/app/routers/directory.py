@@ -14,6 +14,7 @@ from ..core.auth import RoleChecker
 from ..core.roles import UserRole
 from ..core.supabase_client import get_supabase_admin
 from ..schemas.auth import CurrentUser
+from ..services.ats_common import redact_pay
 
 router = APIRouter(prefix="/post-hiring/directory", tags=["Directory"])
 
@@ -59,6 +60,7 @@ async def list_employees(
                 search_lower in emp["candidate"].get("first_name", "").lower()
                 or search_lower in emp["candidate"].get("last_name", "").lower()
                 or search_lower in emp["candidate"].get("email", "").lower()
+                or search_lower in emp.get("employee_id", "").lower()
             )
         ]
 
@@ -69,6 +71,7 @@ async def list_employees(
         emp["last_name"] = cand.get("last_name")
         emp["email"] = cand.get("email")
         emp["phone"] = cand.get("phone")
+        redact_pay(emp, _current_user)
 
     return {
         "employees": employees,

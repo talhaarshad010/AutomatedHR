@@ -71,7 +71,7 @@ export default function ModelSettingsPage() {
       });
       setSaved(next);
       setDraft(next);
-      toast.success("Model configuration published. Use Refresh Engine on a job to re-score existing candidates.");
+      toast.success("Settings saved. Use Refresh Scores to re-score existing candidates.");
       setLogs(await getLogs({ limit: 25 }));
     } catch (err) {
       toast.error((err as Error).message);
@@ -109,14 +109,13 @@ export default function ModelSettingsPage() {
     <div className="space-y-10">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="meta-label text-secondary">Nexus Intelligence</p>
-          <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary">Model Configuration</h1>
-          {!canEdit && <p className="mt-1 text-sm text-on-surface-variant">Read-only — only HR Admins can publish changes.</p>}
+                    <h1 className="font-headline text-4xl font-extrabold tracking-tight text-primary">Settings</h1>
+          {!canEdit && <p className="mt-1 text-sm text-on-surface-variant">Only HR Admins can change these settings.</p>}
         </div>
         <div className="flex gap-3">
           <Button variant="ghost" onClick={() => setDraft(saved)} disabled={!dirty || !canEdit}>Discard Changes</Button>
           <Button onClick={publish} disabled={!dirty || !canEdit || busy === "publish"}>
-            {busy === "publish" ? "Publishing…" : `Publish Model ${saved.model_version}`}
+            {busy === "publish" ? "Saving…" : "Save Changes"}
           </Button>
         </div>
       </header>
@@ -125,20 +124,20 @@ export default function ModelSettingsPage() {
         <div className="space-y-8">
           <section className="space-y-8 rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
             <div>
-              <h2 className="font-headline text-xl font-bold text-primary">Matching Engine Weights</h2>
-              <p className="text-sm text-on-surface-variant">Fine-tune how the AI prioritizes candidate signals.</p>
+              <h2 className="font-headline text-xl font-bold text-primary">Resume and Interview Balance</h2>
+              <p className="text-sm text-on-surface-variant">How much the resume and the interviews each count towards the overall score.</p>
             </div>
             <div className="space-y-3">
               <div className="flex items-baseline justify-between">
-                <p className="font-semibold text-on-surface">Resume Match Intensity</p>
+                <p className="font-semibold text-on-surface">Resume Weight</p>
                 <p className="font-headline text-2xl font-extrabold text-secondary">{Math.round(draft.resume_weight * 100)}%</p>
               </div>
               <Slider value={Math.round(draft.resume_weight * 100)} onChange={(v) => setDraft({ ...draft, resume_weight: v / 100 })} disabled={!canEdit} />
-              <div className="flex justify-between text-xs text-outline"><span>Interview-led</span><span>Default 40%</span><span>Resume-led</span></div>
+              <div className="flex justify-between text-xs text-outline"><span>Interviews count more</span><span>Default 40%</span><span>Resume counts more</span></div>
             </div>
             <div className="space-y-3">
               <div className="flex items-baseline justify-between">
-                <p className="font-semibold text-on-surface">Interview Performance Weight</p>
+                <p className="font-semibold text-on-surface">Interview Weight</p>
                 <p className="font-headline text-2xl font-extrabold text-secondary">{Math.round((1 - draft.resume_weight) * 100)}%</p>
               </div>
               <div className="h-2 rounded-full bg-surface-container-high"><div className="h-full rounded-full bg-ai-gradient" style={{ width: `${(1 - draft.resume_weight) * 100}%` }} /></div>
@@ -149,8 +148,8 @@ export default function ModelSettingsPage() {
           <section className="space-y-6 rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="font-headline text-xl font-bold text-primary">Resume Scoring Components</h2>
-                <p className="text-sm text-on-surface-variant">Weights for experienced roles (entry-level roles use a skills-first profile). Normalised on publish.</p>
+                <h2 className="font-headline text-xl font-bold text-primary">Default Resume Scoring Weights</h2>
+                <p className="text-sm text-on-surface-variant">Used for any job without its own weights. Entry-level jobs prioritise skills automatically.</p>
               </div>
               <span className={cn("rounded-md px-2 py-1 text-xs font-bold", Math.abs(weightTotal - 1) < 0.01 ? "bg-tertiary-fixed text-on-tertiary-fixed-variant" : "bg-warning-light text-warning")}>
                 Σ {Math.round(weightTotal * 100)}%
@@ -168,21 +167,21 @@ export default function ModelSettingsPage() {
           </section>
 
           <section className="space-y-6 rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
-            <h2 className="font-headline text-xl font-bold text-primary">Workflow Automation</h2>
+            <h2 className="font-headline text-xl font-bold text-primary">Interview and Email Rules</h2>
             <div className="space-y-3">
               <div className="flex items-baseline justify-between">
-                <p className="font-semibold text-on-surface">Promotion Threshold</p>
+                <p className="font-semibold text-on-surface">Interview Pass Mark</p>
                 <p className="font-headline text-2xl font-extrabold text-primary">{draft.promotion_threshold} <span className="text-sm text-outline">/ 100</span></p>
               </div>
               <Slider value={draft.promotion_threshold} onChange={(v) => setDraft({ ...draft, promotion_threshold: v })} disabled={!canEdit} />
-              <p className="text-xs text-on-surface-variant">Round score required to unlock the next round (HR → Technical → CEO). A 7.0/10 round equals 70.</p>
+              <p className="text-xs text-on-surface-variant">Score needed to unlock the next round. A 7.0 out of 10 equals 70.</p>
             </div>
             <div className="flex items-center justify-between rounded-lg bg-surface-container-low p-4">
               <div>
-                <p className="font-semibold text-on-surface">Auto-Email Candidates</p>
+                <p className="font-semibold text-on-surface">Automatic Emails</p>
                 <p className={cn("flex items-center gap-1 text-xs font-semibold", status?.smtp_configured ? "text-success" : "text-warning")}>
                   <Icon name={status?.smtp_configured ? "check_circle" : "warning"} className="text-[14px]" />
-                  {status?.smtp_configured ? "SMTP Connected" : "SMTP not configured — emails are logged, not sent"}
+                  {status?.smtp_configured ? "Email connected" : "Email not connected: messages are saved but not delivered"}
                 </p>
               </div>
               <button
@@ -196,15 +195,15 @@ export default function ModelSettingsPage() {
           </section>
 
           <section className="space-y-4 rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
-            <h2 className="font-headline text-xl font-bold text-primary">Vectorization Logic</h2>
+            <h2 className="font-headline text-xl font-bold text-primary">How Resumes Are Compared</h2>
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-xl bg-secondary-fixed/50 p-4 ring-2 ring-secondary">
-                <p className="flex items-center gap-2 font-bold text-primary"><Icon name="radio_button_checked" className="text-secondary" /> Sentence-BERT (Neural)</p>
-                <p className="mt-1 text-xs text-on-surface-variant">Quantized ONNX contextual embeddings with cosine similarity — 95% of the experience-context score.</p>
+                <p className="flex items-center gap-2 font-bold text-primary"><Icon name="radio_button_checked" className="text-secondary" /> AI Meaning Match</p>
+                <p className="mt-1 text-xs text-on-surface-variant">Compares the meaning of past work with the job. Makes up 95% of the experience score.</p>
               </div>
               <div className="rounded-xl bg-secondary-fixed/30 p-4 ring-1 ring-secondary/40">
-                <p className="flex items-center gap-2 font-bold text-on-surface"><Icon name="add_circle" className="text-secondary" /> TF-IDF (Statistical)</p>
-                <p className="mt-1 text-xs text-on-surface-variant">Blended in at 5% (hybrid ensemble) so rare tool names aren&apos;t glossed over by the embeddings.</p>
+                <p className="flex items-center gap-2 font-bold text-on-surface"><Icon name="add_circle" className="text-secondary" /> Keyword Match</p>
+                <p className="mt-1 text-xs text-on-surface-variant">Makes up the other 5%, so specific tool names are not missed.</p>
               </div>
             </div>
           </section>
@@ -212,33 +211,33 @@ export default function ModelSettingsPage() {
 
         <aside className="space-y-6">
           <section className="rounded-xl bg-primary p-6 text-white shadow-float">
-            <p className="meta-label text-on-primary-container">Engine Status</p>
+            <p className="meta-label text-on-primary-container">System Status</p>
             <p className="mt-1 flex items-center gap-2 font-headline text-2xl font-extrabold">
               <span className={cn("h-2.5 w-2.5 rounded-full", status?.models_loaded.length ? "bg-tertiary-fixed" : "bg-warning-light")} />
-              {status?.models_loaded.length ? "Optimal" : "Cold — loads on first use"}
+              {status?.models_loaded.length ? "Optimal" : "Starts on first use"}
             </p>
             <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
-              <div><dt className="text-[10px] font-bold uppercase text-on-primary-container">Processing Speed</dt><dd className="font-headline text-lg font-bold">{status?.avg_ms_per_candidate ? `${status.avg_ms_per_candidate}ms` : "—"}</dd></div>
+              <div><dt className="text-[10px] font-bold uppercase text-on-primary-container">Speed per Resume</dt><dd className="font-headline text-lg font-bold">{status?.avg_ms_per_candidate ? `${status.avg_ms_per_candidate}ms` : "—"}</dd></div>
               <div><dt className="text-[10px] font-bold uppercase text-on-primary-container">Scored (session)</dt><dd className="font-headline text-lg font-bold">{status?.candidates_scored ?? 0}</dd></div>
               <div><dt className="text-[10px] font-bold uppercase text-on-primary-container">Queue</dt><dd className="font-headline text-lg font-bold">{status?.queue_pending ?? 0}</dd></div>
               <div><dt className="text-[10px] font-bold uppercase text-on-primary-container">Failures</dt><dd className="font-headline text-lg font-bold">{status?.screening_failed ?? 0}</dd></div>
-              <div className="col-span-2"><dt className="text-[10px] font-bold uppercase text-on-primary-container">Interview AI</dt><dd className="font-semibold">{status?.gemini_configured ? `Gemini · ${status.gemini_model}` : "Gemini key missing"}</dd></div>
+              <div className="col-span-2"><dt className="text-[10px] font-bold uppercase text-on-primary-container">AI Service</dt><dd className="font-semibold">{status?.gemini_configured ? "Connected" : "Not connected"}</dd></div>
             </dl>
             <Button variant="secondary" size="sm" className="mt-6 w-full" onClick={warmup} disabled={busy === "warmup"}>
-              <Icon name="local_fire_department" className="text-[16px]" /> Warm up models
+              <Icon name="local_fire_department" className="text-[16px]" /> Load AI Now
             </Button>
           </section>
 
           <section className="rounded-xl bg-surface-container-lowest p-6 shadow-ambient">
-            <h3 className="font-headline text-lg font-bold text-primary">Active Learning</h3>
-            <p className="mt-1 text-sm text-on-surface-variant">{status?.overrides_logged ?? 0} human score overrides logged. Retraining fits new component weights to HR judgement (needs 5+ significant overrides).</p>
+            <h3 className="font-headline text-lg font-bold text-primary">Learn from HR Corrections</h3>
+            <p className="mt-1 text-sm text-on-surface-variant">{status?.overrides_logged ?? 0} score corrections made by HR. Needs at least 5 significant corrections to update the default weights.</p>
             <Button variant="ai" className="mt-4 w-full" onClick={retrain} disabled={!canEdit || busy === "retrain"}>
-              <Icon name="model_training" className="text-[18px]" /> {busy === "retrain" ? "Retraining…" : "Retrain from Feedback"}
+              <Icon name="model_training" className="text-[18px]" /> {busy === "retrain" ? "Updating…" : "Update Weights"}
             </Button>
           </section>
 
           <section className="rounded-xl bg-inverse-surface p-6 text-inverse-on-surface shadow-ambient">
-            <p className="meta-label mb-4 flex items-center gap-2 text-inverse-primary"><Icon name="terminal" className="text-[16px]" /> Intelligence Logs</p>
+            <p className="meta-label mb-4 flex items-center gap-2 text-inverse-primary"><Icon name="terminal" className="text-[16px]" /> Activity Log</p>
             <ol className="max-h-[420px] space-y-3 overflow-y-auto font-mono text-xs">
               {logs.length ? logs.map((l) => (
                 <li key={l.id}>

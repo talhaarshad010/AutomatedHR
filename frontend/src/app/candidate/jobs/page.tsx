@@ -33,7 +33,7 @@ function JobsInner() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Open Roles" description="Every published position. Apply with your profile resume in one click." />
+      <PageHeader title="Open Jobs" description="Browse every open position and apply with your resume." />
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
           <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline" />

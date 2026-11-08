@@ -143,8 +143,8 @@ export default function ProbationPage() {
     <div className="space-y-6 animate-fade-in max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageHeader
-          title="Probation Management"
-          description="Track and review employee probation periods"
+          title="Probation"
+          description="Review employees on probation and record the outcome."
           icon={ShieldAlert}
         />
       </div>

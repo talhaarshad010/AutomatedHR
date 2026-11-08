@@ -36,6 +36,10 @@ from .routers.career import router as career_router
 from .routers.admin import router as admin_router
 from .routers.ats_dashboard import router as ats_dashboard_router
 from .routers.notifications import router as notifications_router
+from .routers.changes import router as changes_router
+from .routers.employees import router as employees_router
+from .routers.emails import router as emails_router
+from .routers.payroll import router as payroll_router
 
 app = FastAPI(
     title=settings.app_name,
@@ -60,6 +64,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Undo-Id", "X-Undo-Label"],
 )
 
 # ── Routers ────────────────────────────────────────────────────────
@@ -91,6 +96,10 @@ app.include_router(career_router, prefix=_prefix)
 app.include_router(admin_router, prefix=_prefix)
 app.include_router(ats_dashboard_router, prefix=_prefix)
 app.include_router(notifications_router, prefix=_prefix)
+app.include_router(changes_router, prefix=_prefix)
+app.include_router(employees_router, prefix=_prefix)
+app.include_router(emails_router, prefix=_prefix)
+app.include_router(payroll_router, prefix=_prefix)
 
 
 # ── Global exception handler ──────────────────────────────────────

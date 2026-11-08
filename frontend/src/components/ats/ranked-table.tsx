@@ -68,27 +68,33 @@ export function RankedTable({ pageSize = 8, initialQuery = "", showFilters = tru
 
   useEffect(() => { load(); }, [load]);
 
-  // Poll while any visible row is still being scored
+  // Poll while any visible row is still being scored; announce when a refresh finishes
+  const scoring = !!data?.items.some((r) => r.screening_status === "Pending" || r.screening_status === "Processing");
   useEffect(() => {
-    if (!data?.items.some((r) => r.screening_status === "Pending" || r.screening_status === "Processing")) return;
-    const t = setTimeout(load, 5000);
-    return () => clearTimeout(t);
-  }, [data, load]);
+    if (scoring) {
+      const t = setTimeout(load, 3000);
+      return () => clearTimeout(t);
+    }
+    if (refreshing && data) {
+      setRefreshing(false);
+      toast.success("Scores refreshed");
+    }
+  }, [scoring, data, load, refreshing]);
 
   const onRefresh = async () => {
-    if (jobId === "all") {
-      toast.info("Choose a job to re-score its candidates.");
-      return;
-    }
     setRefreshing(true);
     try {
-      await refreshEngine(jobId);
-      toast.success("Re-scoring queued — scores update as each candidate finishes.");
-      setTimeout(load, 2500);
+      const { count } = await refreshEngine(jobId === "all" ? undefined : jobId);
+      if (!count) {
+        setRefreshing(false);
+        toast.info("There are no open candidates to re-score.");
+        return;
+      }
+      toast.info(`Re-scoring ${count} candidate${count === 1 ? "" : "s"}…`);
+      await load();
     } catch (err) {
-      toast.error((err as Error).message);
-    } finally {
       setRefreshing(false);
+      toast.error((err as Error).message);
     }
   };
 
@@ -114,7 +120,7 @@ export function RankedTable({ pageSize = 8, initialQuery = "", showFilters = tru
           <h2 className="font-headline text-2xl font-extrabold tracking-tight text-primary">{title}</h2>
           <p className="mt-1 flex items-center gap-2 text-sm text-on-surface-variant">
             <span className="h-2 w-2 animate-pulse rounded-full bg-on-tertiary-container" />
-            AI matching scores from semantic similarity and skill-taxonomy mapping.
+            Sorted by how well each candidate matches the job.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -122,7 +128,7 @@ export function RankedTable({ pageSize = 8, initialQuery = "", showFilters = tru
             <Icon name="download" className="text-[18px]" /> Export CSV
           </Button>
           <Button variant="ai" onClick={onRefresh} disabled={refreshing}>
-            <Icon name="refresh" className={cn("text-[18px]", refreshing && "animate-spin")} /> Refresh Engine
+            <Icon name="refresh" className={cn("text-[18px]", refreshing && "animate-spin")} /> {refreshing ? "Refreshing…" : "Refresh Scores"}
           </Button>
         </div>
       </div>
@@ -185,6 +191,9 @@ export function RankedTable({ pageSize = 8, initialQuery = "", showFilters = tru
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-2">
                         <ScorePill value={row.combined_score ?? row.match_score} />
+                        {(row.screening_status === "Pending" || row.screening_status === "Processing") && (
+                          <Icon name="progress_activity" className="animate-spin text-[18px] text-secondary" />
+                        )}
                         {row.knockout_failed && <Icon name="warning" className="text-[18px] text-warning" />}
                         {row.screening_status === "Failed" && <span className="text-xs font-semibold text-error">Scoring failed</span>}
                       </div>

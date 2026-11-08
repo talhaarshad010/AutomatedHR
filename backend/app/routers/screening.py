@@ -18,7 +18,7 @@ from ..core.roles import UserRole
 from ..schemas.auth import CurrentUser
 from ..services import scoring_service
 from ..services.ats_common import get_job_or_404, read_resume_upload
-from ..services.screening import rescore_job
+from ..services.screening import queue_rescore, rescore_applications
 from ..services.system_settings import get_settings
 
 logger = logging.getLogger(__name__)
@@ -37,11 +37,19 @@ async def extract_text(file: UploadFile = File(...), _user: CurrentUser = Depend
     return {"text": text, "filename": file.filename}
 
 
-@router.post("/jobs/{job_id}/rescore", status_code=status.HTTP_202_ACCEPTED)
-async def refresh_engine(job_id: UUID, background_tasks: BackgroundTasks, _user: CurrentUser = Depends(require_staff)) -> dict[str, str]:
-    get_job_or_404(str(job_id))
-    background_tasks.add_task(rescore_job, str(job_id))
-    return {"status": "queued"}
+@router.post("/rescore", status_code=status.HTTP_202_ACCEPTED)
+async def refresh_engine(
+    background_tasks: BackgroundTasks,
+    job_id: UUID | None = None,
+    _user: CurrentUser = Depends(require_staff),
+) -> dict[str, Any]:
+    """Re-score open applications for one job, or for every job when none is given."""
+    if job_id:
+        get_job_or_404(str(job_id))
+    ids = queue_rescore(str(job_id) if job_id else None)
+    if ids:
+        background_tasks.add_task(rescore_applications, str(job_id) if job_id else None, ids)
+    return {"status": "queued", "count": len(ids)}
 
 
 @router.websocket("/ws/batch")
@@ -63,16 +71,23 @@ async def batch_match(websocket: WebSocket) -> None:
             return
 
         jd_text = (data.get("jd_text") or "").strip()
+        job_id = data.get("job_id")
         resumes = data.get("resumes") or []
-        if not jd_text or not resumes:
+        if not (jd_text or job_id) or not resumes:
             await websocket.send_json({"type": "error", "message": "Missing JD or Resumes"})
             await websocket.close()
             return
 
         await websocket.send_json({"type": "progress", "progress": 5, "message": "Parsing Job Description..."})
         try:
-            parsed_jd = await run_in_threadpool(
-                scoring_service.parse_job, {"title": "Ad-hoc screening", "description": jd_text})
+            job_weights = None
+            if job_id:
+                job = await run_in_threadpool(get_job_or_404, job_id)
+                job_weights = job.get("scoring_weights")
+                parsed_jd = job.get("parsed_jd") or await run_in_threadpool(scoring_service.parse_job, job)
+            else:
+                parsed_jd = await run_in_threadpool(
+                    scoring_service.parse_job, {"title": "Ad-hoc screening", "description": jd_text})
         except Exception as exc:  # noqa: BLE001
             await websocket.send_json({"type": "error", "message": f"Error parsing Job Description: {exc}"})
             await websocket.close()
@@ -87,7 +102,7 @@ async def batch_match(websocket: WebSocket) -> None:
                 "message": f"Scoring Candidate {idx + 1} of {total}: {resume.get('filename', 'Unknown')}",
             })
             try:
-                result = await run_in_threadpool(scoring_service.score_resume, resume.get("text", ""), parsed_jd, weights)
+                result = await run_in_threadpool(scoring_service.score_resume, resume.get("text", ""), parsed_jd, weights, job_weights)
                 result["id"] = resume.get("id")
                 result["filename"] = resume.get("filename")
                 results.append(result)

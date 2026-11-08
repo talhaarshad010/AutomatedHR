@@ -159,8 +159,17 @@ def analyze_draft(job: dict[str, Any]) -> dict[str, Any]:
 
 # ── Scoring ──────────────────────────────────────────────────────
 
-def score_resume(resume_text: str, parsed_jd: dict[str, Any], weights: dict[str, float] | None = None) -> dict[str, Any]:
-    """Bias-mask, parse and score a resume against a parsed JD."""
+def score_resume(
+    resume_text: str,
+    parsed_jd: dict[str, Any],
+    weights: dict[str, float] | None = None,
+    job_weights: dict[str, float] | None = None,
+) -> dict[str, Any]:
+    """Bias-mask, parse and score a resume against a parsed JD.
+
+    ``job_weights`` (set by HR on the posting) take priority over the global
+    ``weights`` and over the automatic entry-level profile.
+    """
     from ..ml.schemas.job_description import ParsedJDSchema
     from ..ml.scoring.config import set_runtime_weights
 
@@ -172,7 +181,11 @@ def score_resume(resume_text: str, parsed_jd: dict[str, Any], weights: dict[str,
     calculator = _get("calculator")  # load outside the scoring lock
     with _score_lock:
         set_runtime_weights(weights)
-        result = calculator.calculate(candidate, jd)
+        calculator.custom_weights = job_weights or None
+        try:
+            result = calculator.calculate(candidate, jd)
+        finally:
+            calculator.custom_weights = None
 
     elapsed = time.time() - started
     _stats["scored"] += 1

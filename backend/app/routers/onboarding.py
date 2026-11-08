@@ -12,12 +12,14 @@ from __future__ import annotations
 from datetime import date, timedelta
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
 
 from ..core.auth import RoleChecker
 from ..core.roles import UserRole
 from ..core.supabase_client import get_supabase_admin
 from ..schemas.auth import CurrentUser
+from ..services import email_center
+from ..services.change_log import ChangeTracker
 from ..schemas.onboarding import (
     OnboardingProgressResponse,
     OnboardingTaskCreate,
@@ -86,7 +88,9 @@ async def create_onboarding_task(
 async def update_onboarding_task(
     task_id: UUID,
     payload: OnboardingTaskUpdate,
-    _current_user: CurrentUser = Depends(_allow_hr_it_manager),
+    background_tasks: BackgroundTasks,
+    response: Response,
+    current_user: CurrentUser = Depends(_allow_hr_it_manager),
 ) -> dict:
     """Update a task's status and check overall completion.
 
@@ -95,6 +99,9 @@ async def update_onboarding_task(
     """
     sb = get_supabase_admin()
 
+    tracker = ChangeTracker(f"Moved onboarding task to {payload.status.value}", current_user)
+    tracker.capture("onboarding_task", task_id)
+    employee_created = False
     update_data: dict = {"status": payload.status.value}
 
     # Set completion_date when marking Completed
@@ -142,10 +149,6 @@ async def update_onboarding_task(
         # Check if employee already exists to prevent duplicates
         emp_check = sb.table("employee").select("id").eq("candidate_id", candidate_id).execute()
         if not emp_check.data:
-            # Generate employee_id (e.g., EMP-XXXX)
-            short_id = str(uuid.uuid4())[:4].upper()
-            emp_id_str = f"EMP-{short_id}"
-            
             # Fetch candidate to get applied job/department
             cand_resp = sb.table("candidate").select("applied_job").eq("id", candidate_id).single().execute()
             department = "Engineering" # Fallback
@@ -165,7 +168,6 @@ async def update_onboarding_task(
             
             emp_data = {
                 "candidate_id": candidate_id,
-                "employee_id": emp_id_str,
                 "department": department,
                 "designation": cand_resp.data.get("applied_job", "Employee") if cand_resp.data else "Employee",
                 "joining_date": date.today().isoformat(),
@@ -173,19 +175,24 @@ async def update_onboarding_task(
                 "status": EmployeeStatus.PROBATION.value,
             }
             # Prefer the accepted offer's terms over the heuristic mapping above
-            accepted = sb.table("offer").select("designation, department, joining_date").eq(
+            accepted = sb.table("offer").select("designation, department, joining_date, salary").eq(
                 "candidate_id", candidate_id).eq("status", "Accepted").order("created_at", desc=True).limit(1).execute().data
             if accepted:
                 emp_data.update(designation=accepted[0]["designation"], department=accepted[0]["department"],
-                                joining_date=accepted[0]["joining_date"])
+                                joining_date=accepted[0]["joining_date"], basic_salary=accepted[0]["salary"])
             try:
                 sb.table("employee").insert(emp_data).execute()
             except Exception:
                 # Unique violation on candidate_id: another request created the employee first.
                 pass
             else:
+                employee_created = True
                 sb.table("candidate").update({"status": "Hired"}).eq("id", candidate_id).execute()
-                _promote_to_employee(sb, candidate_id)
+                _promote_to_employee(sb, candidate_id, background_tasks)
+
+    # Completing the last task creates an employee and changes their login, which can't be rolled back here
+    if not employee_created:
+        tracker.commit(response)
 
     return {
         "task": task,
@@ -193,10 +200,20 @@ async def update_onboarding_task(
     }
 
 
-def _promote_to_employee(sb, candidate_id: str) -> None:
+def _promote_to_employee(sb, candidate_id: str, background_tasks: BackgroundTasks) -> None:
     """Switch the linked login from the candidate portal to the employee portal."""
-    row = sb.table("candidate").select("user_id").eq("id", candidate_id).single().execute().data
-    if not row or not row.get("user_id"):
+    row = sb.table("candidate").select("user_id, first_name, last_name, email").eq("id", candidate_id).single().execute().data
+    if not row:
+        return
+    emp_row = sb.table("employee").select("employee_id, designation, department, joining_date").eq("candidate_id", candidate_id).single().execute().data
+    background_tasks.add_task(
+        email_center.trigger, "onboarding_welcome", to_email=row["email"],
+        to_name=f"{row['first_name']} {row['last_name']}".strip(),
+        context={"employee_code": emp_row["employee_id"], "designation": emp_row["designation"],
+                 "department": emp_row["department"], "joining_date": emp_row["joining_date"]},
+        related_type="candidate", related_id=candidate_id,
+    )
+    if not row.get("user_id"):
         return
     try:
         sb.auth.admin.update_user_by_id(row["user_id"], {"app_metadata": {"role": "employee"}})
